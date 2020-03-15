@@ -147,3 +147,74 @@ System.out.println(result); // Prints acle.
 ![enter image description here](https://lh3.googleusercontent.com/nZvI57Nvhz5d6TOl5kSUKxyAJgF6N7mJQRyueu4E-ca5IxQ7TPXiT8O9KWZ2GXuYlJ2Yg1IYlroP)
 - Here's a simple way to remember this rule:
    - Length of `String` returned by substring() = end - start.
+
+#### trim()
+> The trim() method returns a new String by removing all the leading and trailing *white space* in a String.
+
+> White spaces are **`blanks`** (new lines, space, or tabs).
+
+```java
+String varWithSpaces = "  AB CB    ";
+System.out.print(":");
+System.out.print(varWithSpaces); /
+System.out.println(":");
+// :  AB CB   :
+System.out.print(":");
+System.out.print(varWithSpaces.trim());
+System.out.print(":");
+// :AB CB:
+```
+
+#### replace()
+> This method will return a new String by replacing all occurrences of a char with another char. 
+
+> Instead of a char to be replaced by another char, you can also specify a sequence of characters - a String to be replaced by another String.
+```java
+String letters = "ABCAB";
+System.out.println(letters.replace('B', 'b')); // Prints AbCAb
+System.out.println(letters.replace("CA", "12")); // Prints AB12AB
+```
+- Notice the type of the method parameters passed on this method: either `char` or `String`.
+   - You can't miss these parameter types.
+
+```java
+String letters = "ABCAB";
+System.out.println(letters.replace('B', "b")); // Won't compile.
+System.out.println(letters.replace("B", 'b')); // Won't compile.
+```
+
+#### length()
+> You can use the length() method to retrieve the length of a String.
+```java
+System.out.println("Shreya".length()); // Prints 6.
+```
+
+#### startsWith() and endsWith()
+> The method startsWith() determines whether a String starts with a `specified prefix`, specified as a `String`.
+
+> You can also specify whether you wish to search from the start of a String or from a particular position.
+
+> This method returns **true** if a match is found or **false** otherwise.
+
+```java
+String letters = "ABCAB";
+System.out.println(letters.startsWith("AB")); // Prints true.
+System.out.println(letters.startsWith("a")); // Prints false.
+System.out.println(letters.startsWith("A", 3)); // Prints true.
+```
+> The method endsWith() tests whether a String ends with a particular suffix.
+
+> It returns **true** for a matching value and **false** otherwise.
+```java
+System.out.println(letters.endsWith("CAB")); // Prints true.
+System.out.println(letters.endsWith("B")); // Prints true.
+System.out.println(letters.endsWith("b")); // Prints false.
+```
+
+#### Method Chaining
+> It is a common practice to use multiple String methods in a single line of code:
+```java
+String result = "Sunday ".replace(' ', 'Z').trim().concat("M n");
+System.out.println(result); // Prints SundayZZM N
+```
+- These methods are evaluated from `left to right`.
