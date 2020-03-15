@@ -218,3 +218,69 @@ String result = "Sunday ".replace(' ', 'Z').trim().concat("M n");
 System.out.println(result); // Prints SundayZZM N
 ```
 - These methods are evaluated from `left to right`.
+
+### 4.1.4 String objects and Operators
+- Concatenation operators (+ and +=) have a special meaning for `String`s.
+- Behind the scenes, string concatenation is implemented by using the **StringBuilder** or **StringBuffer** classes.
+- But remember that a string is immutable.
+
+```java
+String aString = "OCJA" + "Cert" + "Exam"; // String that contains OCJACertExam.
+
+int num = 10;
+int val = 12;
+String aStr = "OCJA";
+String anotherStr = num + val + aStr;
+System.out.println(anotherStr); // Prints 22OCJA not 1012OCJA.
+```
+- The expression (num + val + aStr) is evaluated from left to right.
+- Here's the sequence of steps executed by Java to execute the expression:
+   - Add operands **num** and **val** to get 22.
+   - Concatenate 22 with **OCJA** to get 220CJA.
+- If you wish to treat the numbers stored in variables **num** and **val** as String values, modify the expression as follows:
+```java
+String anotherStr = "" + num + val + aStr; // Evaluates to 10120CJA.
+```
+![enter image description here](https://lh3.googleusercontent.com/Mv9K1x--ND5CspfQo7mkkzhNpjUy4_gwUR1MqAtPjKHVErrJqyuK8SwmfV29B8SrB4F0tAtlwYUG)
+
+- When you use += to concatenate String values, ensure that the variable you are using has been initialized (and does not contain **null**).
+```java
+String lang = "Java";
+lang += " is everywhere";
+String initializedToNull = null;
+initializedToNull += "Java";
+System.out.println(initializedToNull); // Prints nullJava.
+```
+
+### 4.1.5 Determining Equality of Strings
+- The correct way to compare two String values for equality is to use the **`equals()`** method defined in the String class.
+- This method returns a **`true`** value if the object being compared to:
+  - Is not null.
+  - Is a String object.
+  - Represents the same sequence of characters as the object to which it is being compared.
+
+#### Equals Method
+![enter image description here](https://lh3.googleusercontent.com/cMYZq6pfH0N5bP-_1UeXdJ9JVScpZ1hZLLxM5oA_acHhD3s673xY0KFsIhooAjz_5m_oSnxo7jLo)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/giJD6WFJlTSVih5lYMlyi9AxC9zwiGU8p1hOQnyQnNiQcwFNjEJ5oZhdc2rGL0_S64IqVbsoZPhw)
+
+```java
+public boolean equals(Object anObject) {
+if(this == anObject) return true;
+if(anObject instanceOf String) {
+String anotherString = (String) anObject;
+int n = count;
+if(n == anotherString.count) {
+char[] v1 = value;
+char[] v2 = anotherString.value;
+int i = offset;
+int j = anotherString.offset;
+while(n-- != 0) {
+if(v1[i++] != v2[j++]) return false;
+}
+return true;
+}
+}
+return false;
+}
+```
