@@ -284,3 +284,137 @@ return true;
 return false;
 }
 ```
+## 4.2 Mutable Strings: StringBuilder
+> The class StringBuilder is defined in the package **`java.lang`**, and it has a **`mutable`** sequence of characters.
+
+- You should use the class StringBuilder when:
+  - You're dealing with larger strings.
+  - You're modifying the contents of a string often.
+- Doing so will improve the `performance of your code`.
+- Unlike StringBuilder, the String class has an immutable sequence of characters.
+   - Every time you modify a string that's represented by the String class, your code creates new String objects instead of modifying the existing one.
+
+### 4.2.1 The StringBuilder class is mutable
+- In contrast to the class `String`, the class `StringBuilder` uses a non-final char array to store its value.
+- Following is a partial definition of the class **`AbstractStringBuilder`** (the superclass of the class **`StringBuilder`**).
+- It includes the declaration of the variables:
+  - `value` which is used to store the value of the string.
+  - `count` which is used to store the length of the string.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/sW56Quc9baIqy2Nvq6MtDJtBpNk659kD5uOgOnfR0EWNjF9KHcV_Xak-VChUEJ2ErYacTXnwRs17)
+
+### 4.2.2 Creating StringBuilder objects
+- You can create objects of the class **StringBuilder** using multiple overloaded constructors, as follows:
+```java
+class CreateStringBuilderObjects {
+public static void main(String[] args) {
+StringBuilder sb1 = new StringBuilder();
+StringBuilder sb2 = new StringBuilder(sb1);
+StringBuilder sb3 = new StringBuilder(50); // Constructor that accepts an int value specifying initial capacity of StringBuilder object.
+StringBuilder sb4 = new StringBuilder("Shreya Gupta"); // Constructor that accepts a String.
+}
+}
+```
+![enter image description here](https://lh3.googleusercontent.com/Z4cU12KXv6jqR7VWvttRV039wHCWghnqPP2pdn8E-x_q9FaDz5TYL9axvULQXPMbv3yhkRffa5y_)\
+&nbsp;
+1. When you create a StringBuilder object using its `default constructor`, the following code executes behind the scenes to initialize the array `value` defined in the StringBuilder itself.
+```java
+public StringBuilder() {
+this.value = new char[16];
+}
+```
+2. When you create a StringBuilder by passing it a String, the following code executes behind the scenes to initialize the array value:
+```java
+public StringBuilder(String str) {
+this.value = new char[str.length() + 16];
+this.append(str);
+}
+```
+3. When you create a StringBuilder by passing it an integer:
+```java
+public StringBuilder(int x) {
+this.value = new char[x];
+}
+```
+
+### 4.2.3 Methods of class StringBuilder
+![enter image description here](https://lh3.googleusercontent.com/CjMbFjz0-qsOqlwCwfxRMlOM9jbsjabbq25M4itugL9wTQUQ35RP520aMDMkoastjqRXF1CCOvJi)
+
+#### append()
+> The append method add the specified value at the `end` of the existing value of a StringBuilder object.
+- Because you may want to add data from **`multiple data types`** to a StringBuilder object, this method has been overloaded so that it can accept data of any type.
+1. This method accepts `all the primitives`, `String`, `char array`, and `Object`, as method parameters, as shown in the following example:
+```java
+class AppendStringBuilder {
+public static void main(String[] args) {
+	StringBuilder sb1 = new StringBuilder();
+	sb1.append(true); // Appends boolean.
+	sb1.append(10); // Appends int.
+	sb1.append('a'); // Appends char.
+	sb1.append(20.99); // Appends double.
+	sb1.append("Hi"); // Appends String.
+	System.out.println(sb1); // Prints true10a20.99Hi.
+}
+}
+```
+2. You can append a complete `char array`, `StringBuilder`, or `String` or its subset as follows:
+```java
+StringBuilder sb1 = new StringBuidler();
+char[] name = {'J', 'a', 'v', 'a', '8'};
+sb1.append(name, 1, 3); // Starting with position 1 append 3 characters, position 1 inclusive.
+System.out.println(sb1); // Prints ava.
+```
+3. Because the method append also accepts a method parameter of type `Object`, you can pass it any object from the `Java API` or your `own user-defined object`:
+```java
+class AppendStringBuilder2 {
+	public static void main(String[] args) {
+		StringBuilder sb1 = new StringBuilder();
+		sb1.append("Java");
+		sb1.append(new Person("Oracle")); // Append object of class Person.
+		System.out.println(sb1);
+}
+}
+class Person {
+	String name;
+	Person(String str) {this.name = str;}
+}
+```
+- The output of the previous code is:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/cNfq4R1qGTDiY93tbm-R2RSK0b6mWxynIRfaTBQHHG4WtoLET7xNINrH1hACfu15cOoVClhTlwST)
+
+- When you append an object's value to a StringBuilder, the method append calls the static String.valueOf() method.
+- The version taking an **`Object`** parameter:
+  - Returns the four-letter string "null" if the parameter is null.
+  - Otherwise, it calls its **`toString()`** method.
+  - If the **`toString()`** method has been overriden by the class, then the method append adds the String value returned by it to the target StringBuilder object.
+  - In the absence of the overriden **`toString`** method, the **`toString()`** in the class Object executes.
+    - For your information, the `default implementation` of the method toString() in the class Object:
+      -  Returns the name of the class.
+      - Followed by the `@char`.
+      - And `unsigned hexadecimal representation` of the hashcode of the object (the value returned by the object's hashCode() method).
+
+##### append implementation 
+```java
+public AbstractStringBuilder append(boolean b) {
+	if(b) {
+		int newCount = count + 4;
+		if(newCount > value.length) expandCapacity(newCount);
+		value[count++] = 't';
+		value[count++] = 'r';
+		value[count++] = 'u';
+		value[count++] = 'e';
+}
+else {
+		int newCount = count + 4;
+		if(newCount > value.length) expandCapacity(newCount);
+		value[count++] = 'f';
+		value[count++] = 'a';
+		value[count++] = 'l';
+		value[count++] = 's';
+		value[count++] = 'e';
+}
+}
+```
+#### Insert
