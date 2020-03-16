@@ -406,7 +406,7 @@ public AbstractStringBuilder append(boolean b) {
 		value[count++] = 'u';
 		value[count++] = 'e';
 }
-else {
+	else {
 		int newCount = count + 4;
 		if(newCount > value.length) expandCapacity(newCount);
 		value[count++] = 'f';
@@ -418,3 +418,27 @@ else {
 }
 ```
 #### Insert
+- The insert method is as powerful as the append method.
+- It also exists in multiple flavors (read: overloaded method) that accept any data type.
+- The main difference between the **`append`** and **`insert`** methods is that:
+   - The **insert** method enables you to insert the requested data at a `particular position`.
+   - The **append** method allows you add the requested data only at the `end` of the StringBuilder object.
+
+```java
+class InsertStringBuilder {
+	public static void main(String[] args) {
+		StringBuilder sb1 = new StringBuilder("Bon");
+		sb1.insert(2, 'r');
+		System.out.println(sb1); // Prints Born.
+}
+}
+```
+![enter image description here](https://lh3.googleusercontent.com/0f3OoTBS3Lu5x8fZRqJLEjM6x27LiHUQiwMXiFT5PQbMT-3tBO1r70FhXgR2NDX4S23kn-fuqsng)
+1. You can also insert a complete `char array`, `StringBuffer`,or `String` or its subset, as follows:
+```java
+StringBuilder sb1 = new StringBuilder("123");
+char[] name = {'J', 'a', 'v', 'a'};
+sb1.insert(1, name, 1, 3);
+System.out.println(sb1); // Prints 1ava23.
+```
+![enter image description here](https://lh3.googleusercontent.com/tK1cZPIOdaORJxZ71LB5iD18Bxw-nCI-jdK6abi71YtuuCkYlwd4GnCpEcsTPsLhWG13hklaw4qE)
