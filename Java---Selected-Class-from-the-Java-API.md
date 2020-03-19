@@ -393,7 +393,7 @@ class Person {
     - For your information, the `default implementation` of the method toString() in the class Object:
       -  Returns the name of the class.
       - Followed by the `@char`.
-      - And `unsigned hexadecimal representation` of the hashcode of the object (the value returned by the object's hashCode() method).
+      - And `unsigned hexadecimal representation` of the `hashcode` of the object (the value returned by the object's hashCode() method).
 
 ##### append implementation 
 ```java
@@ -442,3 +442,83 @@ sb1.insert(1, name, 1, 3);
 System.out.println(sb1); // Prints 1ava23.
 ```
 ![enter image description here](https://lh3.googleusercontent.com/tK1cZPIOdaORJxZ71LB5iD18Bxw-nCI-jdK6abi71YtuuCkYlwd4GnCpEcsTPsLhWG13hklaw4qE)
+
+#### delete() and deleteCharAt()
+> The method delete removes the characters in a substring of the specified StringBuilder.
+
+> The method deleteCharAt removes the char at the specified position.
+
+```java
+class DeleteStringBuilder {
+public static void main(String[] args) {
+	StringBuilder sb1 = new StringBuilder("0123456");
+	sb1.delete(2, 4);
+	System.out.println(sb1); // Prints 01456.
+}
+}
+```
+![enter image description here](https://lh3.googleusercontent.com/UOVxz88iBL9Hqclb2OGJmA5dnTMobRWTlPtnP8zvNA7AB3csxoz6A0f3Xq43n_fDeh-s1kOdKDal)
+
+```java
+class DeleteStringBuilder {
+	public static void main(String[] args) {
+		StringBuilder sb1 = new StringBuilder("0123456");
+		sb1.deleteCharAt(2);
+		System.out.println(sb1); // Prints 013456.
+}
+}
+```
+
+#### trim()
+> Unlike the class String, the class StringBuilder doesn't define the method `trim()`.
+
+> An attempt to use it with this class will `prevent` your code from `compiling`.
+
+#### reverse()
+> As the name suggests, the reverse method reverses the sequence of characters of a StringBuilder.
+- You can't use the method `reverse` to reverse a `substring` of StringBuilder.
+
+```java
+class ReverseStringBuilder {
+	public static void main(String[] args) {
+		StringBuilder sb1 = new StringBuilder("0123456");
+		sb1.reverse();
+		System.out.println(sb1); // Prints 6543210.
+}
+}
+```
+
+#### replace() 
+> Unlike the replace method defined in the class String, the replace method in the class StringBuilder replaces a `sequence of characters`, identified by their `positions`, with another `String`, as in the following example:
+
+```java
+class ReplaceStringBuilder {
+	public static void main(String[] args) {
+		StringBuilder sb1 = new StringBuilder("0123456");
+		sb1.replace(2, 4, "ABCD");
+		System.out.println(sb1); // Prints 01ABCD456.
+}
+}
+```
+![enter image description here](https://lh3.googleusercontent.com/BQTXsyxHHHfjIF85MMVsuABidkm0Nwva8yr9TAg4_7-YR5Yda23VLPM_jkV_ZMqLhme3tp1uVtbT)
+
+#### subSequence()
+> Apart from the method `substring`, you can also use the method subSequence to retrieve a sequence of a StringBuilder object.
+
+- This method returns objects of type **`CharSequence`**.
+- This method **`does not modify`** the existing value of a StringBuilder.
+```java
+class SubSequenceStringBuilder {
+	public static void main(String[] args) {
+		StringBuilder sb1 = new StringBuilder("0123456");
+		System.out.println(sb1.subSequence(2, 4)); // Prints 23.
+		System.out.println(sb1); // Prints 0123456.
+}
+}
+```
+### A quick note on StringBuffer
+- The classes StringBuffer and StringBuilder offer the `same functionality`, with one difference:
+  - The **`methods`** of the class StringBuffer are **`synchronized`** where necessary, whereas the methods of the class StringBuilder aren't.
+- When you work with the class StringBuffer, `only one thread` out of multiple threads can execute your method.
+- This arrangement prevents any `inconsistencies` in the value of the instance variables that are modified by these (synchronized) methods.
+- But it introduces **`additional overhead`**, so working with synchronized methods and the StringBuffer `affects the performance` of your code.
