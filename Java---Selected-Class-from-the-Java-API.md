@@ -522,3 +522,109 @@ class SubSequenceStringBuilder {
 - When you work with the class StringBuffer, `only one thread` out of multiple threads can execute your method.
 - This arrangement prevents any `inconsistencies` in the value of the instance variables that are modified by these (synchronized) methods.
 - But it introduces **`additional overhead`**, so working with synchronized methods and the StringBuffer `affects the performance` of your code.
+
+## 4.3 Arrays
+### 4.3.1 What is an Array?
+> An array is an `object` that stores a `collection of values`.
+
+> It stores references to the data it stores.
+- Arrays can store two types of data:
+   1. A collection of primitive data types.
+   2. A collection of objects.
+- An array of primitives stores a `collection of values` that constitute the primitive values themselves.
+- An array of objects stores a `collection of values`, which are in fact `heap-memory addresses or pointers`.
+
+```java
+class CreateArray {
+	public static void main(String[] args) {
+		int intArray[] = new int[] {4, 8, 107};
+		String objArray[] = new String[] {"Harry", "Shreya", "Paul", "Selven"};
+}
+}
+```
+![enter image description here](https://lh3.googleusercontent.com/FsAS21gJFoN_SlrGvdv-73xaSYZ6JLwI4keRVv2tii0qUwxCamcbt6uPmT4nHXnG6VE_njSOGFfP)
+- In Java, you can define `one-dimensional` and `multidimensional` arrays.    
+   - **One-dimensional array:** is an object that refers to a collection of `scalar values`.
+   - **Two-dimensional array/ multidimensional array:** refers to a collection of objects in which each of the objects is a one-dimensional array, and so on.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/8tJ0hPtPf1k7c8Y3S2XnFbQL6KKUpNGXK40ux5HswPRaYuNNe045Py4F5xLk5Y1nfCuCoSNqr8Lq)\
+&nbsp;
+> Note that multidimensional arrays may or may not contain the `same number of elements` in each row or column.
+- Creating an array involves three steps:
+   - Declaring an array.
+   - Allocating the array.
+   - Initializing the array elements.\
+ &nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/W0fVvYQI19ycrgL-Jkx19Oi240GAC-5gxMyaaDAGVImgxyOMGj71z3wH5yq3XSX66H81EWnb3YUf)
+### 4.3.2 Array Declaration
+- To declare an array:
+  - Specify its type.
+  - Followed  by the name of the array variable.\
+ &nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/UdqeiAclcFaxADro10nBtypq9URYqFG9Zr8XIZwhvOfL0jbC4lK8XBxLI9lv1CnLwKaqmWCG6xs_)
+- The number of bracket pairs indicates the `depth` of array nesting.
+- Java doesn't impose any `theoretical limit` on the level of array nesting.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/K-8PDZPTsGZBGH5IyL9lmCSOjKQe3aLvD9xZIkKyPJnrYPwkQTb3HmAPmOXtjG_SUUBBwY12h8-_)
+- The array declaration only creates a variable that refers to **`null`**.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/SF_uv-qCcKrzakvY9qpKJJ1dTTEE6rNRdt9FktWqCfL8KUlV2jaYNgFMnFn7r2GmBx_KlXxRL-YG)
+- Because no elements of an array are created when it's declared, it's invalid to define the size of an array with its declaration.
+  - The following code **won't compile**:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/KWXZvWo0Jcj_js6hli9tqTix2lzWACuf7TNqODSVoG2J63Tc7_fqcVHQ0Y1gu2OruF_RPVOQBTrU)\
+&nbsp;
+- An array type can be any of the following:
+  - Primitive data type.
+  - Interface.
+  - Abstract class.
+  - Concrete class.
+
+### 4.3.3 Array Allocation
+> As the name suggests, array location will `allocate memory` for the elements of an array.
+- When you allocate memory for an array, you should `specify its dimensions`, such as the number of elements the array should store.
+- Note that the `size` of an array `can't expand` or `reduce` once it is allocated.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/7zisH8cx4YmXOUmkAPHoFBdfg0hpuyrMGOk3Uj5UAcl4BEmQrfO7In2rG2TfE4EVYG2nboQew14I)\
+&nbsp;
+ - Because an array is an object, it is allocated using the keyword **`new`**, followed by the type of value it stores, and then its size.
+ - The code won't compile if you don't specify the size of an array or if you place the size of an array on the left of the = sign.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/V1FZgHAD6he6Qytegj6bMoThXx9qwMsWcuR1dUwkC6TrmUfss23I7XxFcg2CU_76HD8cjIxPmRX5)
+
+- The `size` of an array must evaluate to an `int` value.
+- You can't create an array with its size specified as a `floating-point number`.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/y9AXJAPnD8MM5YWGSM4XX6cSxzYHH-eFT8WSrAUQav-ybgHw7w5JVseIVc0MB2Dv2U8ItrES9yDy)
+
+- Java accepts an expression to specify the size of an array, as long as it evaluates to an `int` value.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/BtB7_lLzl7q31gsDc_40EwgXlU68EPL5Zxgd-VcG76BY_jrUhXhvwKKD7HFgMi3hpuI31JlwyY1k)
+
+- Let's allocate the multidimensional array multiArr, as follows:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/gqeKscWUPFRJizaHCxKQ8siiw0OwLqQwjMimICoGpyqf37YTHrTxrVzHXzQvKXD-5Pg4eaEx75x3)
+
+- You can also allocate the multidimensional array multiArr by defining size in only **the first square brackets**:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/qSEfs4lR-N_pQCBcydJMIczquSW9HuTmU8glFP5OrIZbV3jJG_MRjdCZlezmuG-ajfhBJQ-OCn8P)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/DL4fQ0q5ieh3IaCXMDgXlok8FSWdmQZ-oRVheYC5a5oDjbngH714PsAzD_Z9bCDufiaXeC3ZT3XV)
+
+- Once allocated, all the array elements store their default values.
+- Elements in an array that store objects default to **`null`**.
+- Elements of an array that store primitive types store **`0`** for integer type (byte, short, int, long); **`0.0`** for decimal types (float and double); **`false`** for boolean; or **`\u0000`** for char data.
+
+### 4.3.4 Array Initialization
