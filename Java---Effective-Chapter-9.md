@@ -56,7 +56,7 @@ for(Iterator<Suit> i = suits.iterator(); i.hasNext();) {
 ```
 ```java
 // Solution - BEST USING FOREACH LOOP
-```java
+
 for(Suit suit : suits)
 	for(Rank rank: ranks)
 		deck.add(new Card(suit, rank);
