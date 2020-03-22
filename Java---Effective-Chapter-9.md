@@ -56,7 +56,7 @@ for(Iterator<Suit> i = suits.iterator(); i.hasNext();) {
 ```
 ```java
 // Solution - BEST USING FOREACH LOOP
-
+```java
 for(Suit suit : suits)
 	for(Rank rank: ranks)
 		deck.add(new Card(suit, rank);
@@ -86,3 +86,95 @@ public interface Iterable<E> {
 	Iterator<E> iterator;
 }
 ```
+## Item 59: Know and use the Libraries
+- Suppose you want to generate `random integers` between `zero` and `some upper bound`.
+```java
+// Common but deeply flawed
+static Random rnd = new Random();
+static int random(int n) {
+	return Math.abs(rnd.nextInt()) % n;
+}
+```
+1. **First fault:** if n is a small power of 2, the sequence of random numbers will repeat itself after a fairly short period.
+2. **Second fault:** if n is not a power of 2, some numbers will, on average, be returned more frequently than others.
+   - If n is large, this effect can be quite pronounced.
+   - This is powerfully demonstrated by the following program, which generates a million random numbers in a carefully chosen range and then prints out how many of the numbers fell in the lower half of the range.
+   - If the random method worked properly, the program would print a number close to half a million, but if you run it, it doesn't happen.
+3. **Third fault:** it can, on random occasions, fail catastrophically, returning a number outside the specified range.
+   - This is so because the method attempts to map the value returned by **`rnd.nextInt()`** to a **`non-negative int`** by calling **`Math.abs()`**.
+   - If **`nextInt()`** returns **`Integer.MIN_VALUE`**, **`Math.abs()`** will also return **`Integer.MIN_VALUE`**, and the remainder operator will also return a negative number, assuming n is not a power of 2.
+```java
+public static void main(String[] args) {
+	int n = 2 * (Integer.MAX_VALUE / 3);
+	int low = 0;
+	for(int i = 0; i < 1000000; i++) 
+		if(random(n) < n/2) 
+			low++:
+	System.out.println(low);		
+}
+```
+- The solution is **Random.nextInt(int)**.
+- As of Java 7, you should no longer use Random.
+   - For most uses, the random number generator of choice is now **ThreadLocalRandom**.
+   - It produces higher quality random numbers, and it's very fast.\
+ &nbsp;
+ - A `second advantage` of using standard libraries is that you don't have to waste your time writing `ad hoc solutions` to problems that are only `marginally related` to your work.
+ - A `third advantage` of using standard libraries is that their performance tends to improve over time, with no effort on your part.
+ - A `fourth advantage` of using libraries is that they tend to gain functionality over time.
+   - If the library is missing something, the developer community will make it known, and the missing functionality may get added in subsequent release.
+- A `final advantage` of using the standard libraries is that you place your code in the mainstream.
+   - Such code is more easily readable, maintainable, and reusable by the multitude of developers.
+
+### Item 60: Avoid *double* and *float* if exact answers are required
+> The float and double types are designed primarily for `scientific` and `engineering` calculations.
+- They perform *binary floating-point arithmetic*, which was carefully designed to furnish accurate approximations quickly over a broad range of magnitudes.
+- They do not, however, provide exact results and should not be used where exact results are required.
+> **The float and double types are particularly ill-suited for monetary calculations**.
+- For example, suppose you have $1.03 in your pocket, and you spend 42c.
+- How much money do you have left?
+- Unfortunately, it prints out 0.6100000000000001.
+```java
+System.out.println(1.03 - 0.42);
+```
+- Suppose you have a dollar in your pocket, and you buy nine washers priced at ten cents each.
+- How many change do you get?
+- According to this program fragment, you get $0.09999999999999998.
+```java
+System.out.println(1.00 - 9 * 0.10);
+```
+- Suppose you have a dollar in your pocket, and you see a shelf with a row of delicious candies priced at `10c`, `20c`, `30c`, and so forth.
+- You buy one of each candy, starting with the one that costs 10c, until you can't afford to buy the next candy on the shelf.
+- How many candies do you buy, and how much change do you get?
+- You'll find that you can afford `3` pieces of candy, and you have `$0.3999999999999999` left.
+```java
+public static void main(String[] args) {
+	double funds = 1.00;
+	int itemsBought = 0;
+	for(double price = 0.10; funds>=price; price+=0.10) {
+		funds -= price;
+		itemsBought++;
+}
+System.out.println(itemsBought + " items bought.");
+System.out.println("Change: $" + funds);
+}
+```
+- **Solution using BigDecimal:**
+```java
+public static void main(String[] args) {
+	final BigDecimal TEN_CENTS = new BigDecimal(".10");
+	int itemsBought = 0;
+	BigDecimal funds = new BigDecimal("1.00");
+	for(BigDecimal price = TEN_CENTS; 
+	funds.compareTo(price) >= 0; 
+	price = price.add(TEN_CENTS)) {
+		funds = funds.subtract(price);
+		itemsBought++;
+}
+System.out.println(itemsBought + " items bought.");
+System.out.println("Money left over: $" + funds);
+}
+```
+
+    Disadvantages of BigDecimal
+- It is a lot less convenient than using a primitive arithmetic type.
+- It is a lot slower.
