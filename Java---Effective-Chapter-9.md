@@ -269,3 +269,35 @@ public String statement() {
   - The second is **linear**.
   - Note that the second method preallocates a StringBuilder large enough to hold the entire result, eliminating the need for `automatic growth`.
   - Even if it is detuned to use a default-sized StringBuilder, it is still `5.5` times faster.
+
+## Item 64: Refer to Objects by their Interfaces
+> **If an appropriate interface types exist, then parameters, return values, variables, and fields should all be declared using interface type.**
+
+- Get in the habit of writing this:
+```java
+Set<Son> sonSet = new LinkedHashSet<>();
+```
+- Not this:
+```java
+LinkedHashSet<Son> sonSet = new LinkedHashSet<>();
+```
+- **If you get into the habit of using interfaces as types, your program will be much more flexible.**
+   - If you want to switch implementations, all you have to do is to change the class name in the constructor (or use a different static factory).
+```java
+Set<Son> sonSet = new HashSet<>();
+```
+- There is one caveat:
+  - If the original implementation offered some special functionality not required by the original contract of the interface and the code depended on that functionality, then it is critical that the new implementation **`provides the same functionality`**.
+  - `LinkedHashSet` --> `HashSet` change loses the original ordering policy.
+- Why would you want to change an implementation type?
+   - The second implementation offers **`better performance`** than the original, or because it offers **`desirable functionality that the original implementation lacks.`**
+   - `HashMap` --> `EnumMap` change provides better performance and iteration order consistent with the natural order of the keys, but you can only use an EnumMap if the key is an enum type.\
+&nbsp;
+#### Case 1
+- If an object belongs to such a *class-based framework*, it is preferable to refer to it by the relevant *base class* which is often **abstract**, rather than by its implementation class.
+- `Many java.io classes such as OutputStream fall into this category`.
+
+#### Case 2
+- A final case in which there is no appropriate interface type is that of classes that implement **`but also provide extra methods not found in the interface`**.
+- For example, **PriorityQueue** has a **comparator** method that is not present on the **Queue** interface.
+- Such a class should be used to refer to its instances *only* if the program relies on the extra methods, and this should be very rare.
