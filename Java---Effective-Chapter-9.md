@@ -178,3 +178,35 @@ System.out.println("Money left over: $" + funds);
     Disadvantages of BigDecimal
 - It is a lot less convenient than using a primitive arithmetic type.
 - It is a lot slower.
+
+## Item 61: Prefer Primitive Types to Boxed Primitives
+> Every primitive type has a corresponding reference type, called a boxed primitive, called a **`boxed primitive`**.
+- The boxed primitives corresponding to `int`, `double`, and `boolean` are `Integer`, `Double`, and `Boolean`.
+- **First:** Two boxed primitives instances can `have the same value` and `different identities`.
+- **Second:** Primitive types have only `fully functional values`, whereas each boxed primitive has one `nonfunctional value`,which is **`null`**, in addition to all the functional values of the corresponding primitive type.
+- **Last:** Primitives are more `time-and space-efficient` than boxed primitives. 
+
+> **Applying the == operator to boxed primitives is almost always wrong**.
+
+> **Applying the < operator causes the Integer instances to be auto-unboxed.**
+#### Wrong Comparator
+![enter image description here](https://lh3.googleusercontent.com/6YvOoH1hHfVVpzfmbRwn9Vd50uOrAXRSf05TSt5A2Z5y9zcPeCv347qRS5QJkq8R3qhI349PvkjI)
+#### Correct Comparator
+![enter image description here](https://lh3.googleusercontent.com/j8yJVuDCCsG6bqPo6OuBMddZ-f12BwDH2mPpkRZBWRPeBeWt7Yke_6AxTeteMIH-p67J-vHTF790)
+#### Comparison 1
+![enter image description here](https://lh3.googleusercontent.com/9BoTmXE3MEvteJL5i1a4WQzaB3bmu6wB0WFXtebeCw9LuwOVwvA2OVMWYIeYM1LC-CGzIsFGoUC6)
+
+- **i** is an **Integer**, not an **int**, and like all nonconstant object reference fields, its initial value is **null**.
+> **In nearly every case when you mix primitives and boxed primitives in an operation, the boxed primitive is auto-unbocked.**
+-  If a null object reference is auto-unboxed, you get a **`NullPointerException`**.
+#### Comparison 2
+![enter image description here](https://lh3.googleusercontent.com/X5dJYwIwwWjsX2sWYETKZEdBX6rUZw5Md3YhAKO5M4N6GKKH5ddbLCmxWk5tKO8hu_BClwwyvpkg)
+- This program is much slower than it should be because it accidentally declares a local variable (sum) to be the boxed primitive type **Long** instead of the primitive type *long**.
+- The program compiles without error or warning, and the variable is `repeatedly boxed and unboxed`, causing the `observed performance degradation`.
+***
+
+    Uses of boxed primtivies
+ 1. As elements, keys, and values in collections.
+    - You can't put primitives in collections, so you're forced to use boxed primitives.
+2. You must use boxed primitives as type parameters in `parameterized types and methods`, because the language does not permit you to use primitives.
+     - For example, you cannot declare a variable to be of type **ThreadLocal<int>**, so you must use **ThreadLocal\<Integer>** instead.
