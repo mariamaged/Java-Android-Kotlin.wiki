@@ -210,3 +210,23 @@ System.out.println("Money left over: $" + funds);
     - You can't put primitives in collections, so you're forced to use boxed primitives.
 2. You must use boxed primitives as type parameters in `parameterized types and methods`, because the language does not permit you to use primitives.
      - For example, you cannot declare a variable to be of type **ThreadLocal<int>**, so you must use **ThreadLocal\<Integer>** instead.
+
+## Item 62: Avoid strings Where Other Types Are More Appropriate
+> Because strings are so common and so well supported by the language, there is a natural tendency to use strings for purposes other than those for which they were designed.
+- **Strings are poor substitutes for other value types.**
+- When a piece of data comes into a program from a `file`, from the `network`, or from `keyboard input`, it is often used in String form.
+- There is natural tendency to leave it that way, but this tendency is justified only if the data really is **`textual`** in nature.\
+&nbsp;
+- **Numeric data:** should be translated into the appropriate numeric type, such as `int`, `float`, or `BigInteger`.
+- **Answer to a yes-no question data:** should be translated into an appropriate `enum type` or a `boolean`.\
+&nbsp;
+- **String are poor substitutes for enum types.**
+  - Enums make far better enumerated type constants than strings.
+- **Strings are poor substitutes for aggregate types.**
+   - If an entity has multiple components, it is usually a bad idea to represent it as a single string.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/nOAA2sqsRSbfMYlkn9SZn5RE9pfUcgyBeJnguQR4mb146vExp10Lx_PGdZjUv02o-cKyLmgqz7iR)
+- If the character used to separate fields occurs in one of the fields, chaos may result.
+- To access individual fields, you have to parse the string, which is slow, tedious, and error-prone.
+- A better approach is simply to write a class to represent the aggregate, often a **`private static member class`**.
