@@ -230,3 +230,42 @@ System.out.println("Money left over: $" + funds);
 - If the character used to separate fields occurs in one of the fields, chaos may result.
 - To access individual fields, you have to parse the string, which is slow, tedious, and error-prone.
 - A better approach is simply to write a class to represent the aggregate, often a **`private static member class`**.
+
+## Item 63: Beware the Performance of String Concatenation 
+- It is fine for generating a single line of output or constructing the string representation of a `small, fixed size object`, `but it doesn't scale`.
+> **Using the string concatenation operator repeatedly to concatenate *n* strings requires time quadratic in *n*.**
+- This is an unfortunate consequence of the fact that strings are ***`immutable.`***
+
+
+#### String concatenation vs StringBuilder
+
+    String concatenation
+```java
+// Inappropriate use of string concatenation - performs poorly!
+public String statement() {
+	String result = "";
+	for(int i = 0; i < numItems(); i++) {
+		result += lineForItem(i);
+}
+	return result;
+}
+```
+- The method performs abysmally if the number of items is large.
+***
+
+    StringBuilder
+ ```java
+public String statement() {
+	StringBuilder b = new StringBuilder(numItems() * LINE_WIDTH);
+	for(int i = 0; i< numItems(); i++) {
+		b.append(lineForItem(i));
+}
+	return b;
+}
+```
+- A lot of work has gone into making string concatenation faster since `Java 6`.
+- If new **`newItems`** returns `100` and **`lineForItem`** returns an `80-character string`.
+  - The second method runs `6.5` times faster than the first one.
+  - The second is **linear**.
+  - Note that the second method preallocates a StringBuilder large enough to hold the entire result, eliminating the need for `automatic growth`.
+  - Even if it is detuned to use a default-sized StringBuilder, it is still `5.5` times faster.
