@@ -288,7 +288,7 @@ Set<Son> sonSet = new HashSet<>();
 ```
 - There is one caveat:
   - If the original implementation offered some special functionality not required by the original contract of the interface and the code depended on that functionality, then it is critical that the new implementation **`provides the same functionality`**.
-  - `LinkedHashSet` --> `HashSet` change loses the original ordering policy.
+  - `LinkedHashSet` --> `HashSet` change loses the `original ordering policy`.
 - Why would you want to change an implementation type?
    - The second implementation offers **`better performance`** than the original, or because it offers **`desirable functionality that the original implementation lacks.`**
    - `HashMap` --> `EnumMap` change provides better performance and iteration order consistent with the natural order of the keys, but you can only use an EnumMap if the key is an enum type.\
@@ -301,3 +301,79 @@ Set<Son> sonSet = new HashSet<>();
 - A final case in which there is no appropriate interface type is that of classes that implement **`but also provide extra methods not found in the interface`**.
 - For example, **PriorityQueue** has a **comparator** method that is not present on the **Queue** interface.
 - Such a class should be used to refer to its instances *only* if the program relies on the extra methods, and this should be very rare.
+
+
+## Item 65: Prefer Interfaces to Reflection
+> The *core reflection facility*, **java.lang.reflect**, offers programmatic access to arbitrary classes.
+- Given a **Class object**, you can obtain **Constructor**, **Method**, and **Field** instances representing the constructors, methods, and fields of the class represented by the Class instance.
+1. These objects provide programmatic access to the class's member names, field types, method signatures, and so on.
+2. Moreover, **Constructor**, **Method**, and **Field** instances let you manipulate their underlying counterparts *reflectively*:
+    - You can construct instances.
+    - Invoke methods.
+    - Access fields.
+by invoking methods on the **Constructor**, **Method**, and **Field** instances.
+
+> This power, however, comes at a price.
+- **You lose all the benefits of compile-time type checking, including exception checking**.
+  - If a program attempts to invoke a non existent or inaccessible method reflectively, it will fail at runtime unless you've taken special precautions.
+- **The code required to perform reflective access is clumsy and verbose.** 
+   - It is `tedious` to `write` and `difficult` to `read`.
+- **Performance suffers.**
+  - Reflective method invocation is much slower than normal method invocation.
+
+#### Example
+```java
+public static void main(String[]) {
+// Translate the class name into a Class object.
+Class<? extends Set<String>> cl = null;
+try {
+	// Unchecked class.
+	cl = (Class<? extends Set<String>>) Class.forName(args[0]);
+}
+catch(ClassNotFoundException e) {
+	fatalError("Class not found.");
+}
+
+// Get the constructor.
+Constructor<? extends Set<String>> cons = null;
+try {
+	cons = cl.getDeclaredConstructor();
+}
+catch (NoSuchMethodException e) { 
+fatalError("No parameterless constructor"); 
+}
+
+// Instantiate the set.
+Set<String> s = null;
+try{
+s = cl.newInstance();
+}
+catch(IllegalAccessException e) {
+	fatalError("Constructor not accessible");
+}
+catch(InstantiationException e) {
+	fatalError("Class not instantiable");
+}
+catch(InvocationTargetException e) {
+fatalErorr("Constructor threw " + e.getCause());
+}
+catch(ClassCastException e) {
+	fatalError("Class does not implement Set");
+}
+// Exercise the set
+s.addAll(Arrays.asList(args).subList(1, args.length));
+}
+private static void fatalError(String msg) {
+	System.err.println(msg);
+	System.exit(1);
+}
+```
+- This toy program could easily be turned into a **`generic set tester`** that **`validates`** the specified **`Set implementation`** by aggressively manipulating one or more instances and checking that they obey the Set contract.
+***
+
+    Disadvantages
+1. The example can generate six different exception at **runtime**, all of which would have been **compile-time errors** if **reflective instantiation** were not used.
+2. It takes 25 lines of tedious code to generate an instance of a class from it name.
+***
+- If you compile this program, you'll get an **`unchecked cast`** warning.
+- This warning is legitimate, in that the cast to **`Class<? extends Set<String>>`** will succeed even if the named class is `not a Set implementation`, in which case the program will throw a **`ClassCastException`** when it instantiates the class.
