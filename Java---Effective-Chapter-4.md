@@ -1,0 +1,93 @@
+# Java - Effective Chapter 4
+## Item 15: Minimize the Accessibility of Classes and Members
+> The single most important factor that distinguishes a `well-designed component` from a `poorly-designed one` is the degree to which the component hides its `internal data` and `other implementation details` from other components.
+
+- A well-designed component hides all its implementation details, cleanly `separating its API from its implementation`.
+- Components then communicate only through their APIs and are oblivious to each other's inner workings.
+- **This concept, known as information hiding or encapsulation, is fundamental tenet of software design**.
+***
+> Java has many facilities to aid in information hiding.
+- The *`access control mechanism`* specifies the *accessibility* of classes, interfaces and members.
+- The `accessibility` of an entity is determined by:
+  - The location of its declaration.
+  - By which of the access modifiers (**private**, **protected**, and **public**) is present on the declaration.
+
+> **Rule of thumb: make each class or member as inaccessible as possible.**
+***
+- For **top-level** `classes` and `interfaces`, there are only two possible access levels: 
+  - *package-private*.
+  - *public*.
+- If you declare a top-level class or interface with the **public** modifier, it will be public; otherwise it will be package-private.\
+&nbsp;
+- If a top-level class or interface can be made package-private, it should be.
+- If a top-level class or interface is used by only one class, consider making the top-level class or interface a **private static nested** class of the sole class that uses it.
+***
+- For members (`fields`, `methods`, `nested classes` and `nested interfaces`), there are four possible access levels:
+   - **private**-The member is accessible only from the top-level class where it is declared.
+   - **package-private**-The member is accessible from any class in the package where it is declared.
+      - Technically, known as *default* access, this is the access level you get if no access modifier is specified (except for interface members which are **public** by default).
+  - **protected**- The member is accessible from subclasses of the class where it is declared and from any class in the package where it is declared.
+  - **public**- The member is accessible from anywhere.
+***
+
+    Note 1
+- Only if another class in the same package really needs to access a member should you remove the **private** modifier, making the member **package-private**.
+- If you find yourself doing this often, you should reexamine the design of your system to see if another decomposition might yield classes that are `better decoupled` from each other.
+- These fields, however, can "leak" into the exported API if the class implements Serializable.
+***
+
+    Note 2
+  - For members of public classes, a huge increase in accessibility occurs when the access level goes from **package-private** to **protected**.
+  - A protected member is part of the class's exported API and `must be supported forever`.
+  - Also, a protected member of an exported class represents a `public commitment` to an `implementation detail`.
+  - The need for protected members should be relatively rare.
+***
+
+    Note 3
+- There is a key rule that restricts your ability to reduce the accessibility of methods.
+- If a methods `overrides a superclass` method, it **`cannot have a more restrictive access level`** in the subclass than in the superclass.
+- This is necessary to ensure that an instance of the subclass is usable anywhere an instance of the superclass is usable (the *Liskov substitution priniciple*).
+- If you `violate this rule`, the compiler will generate an `error message` when you try to compile the subclass.
+> A special case of this rule is that if a class implements an interface, all of the class methods that are in the interface must be **`declared public`** in the class.
+***
+
+    Note 4
+ - **Instance fields of public classes should rarely be public**.
+ - If an instance field is `nonfinal` or is a `reference to a mutable object`, then by making it public, you give up the ability to limit the values that can be stored in the field.
+   - This means you give up the ability to enforce `invariants` involving the field.
+   - Also, you give up the ability to take any action when the field is modified.
+   - So classes with public mutable fields are not generally **`thread-safe`**.
+- Even if a field is `final` or `refers to an immutable object`, by making it public, you give up the flexibility to switch to a new internal data representation in which the field `does not exist`.\
+&nbsp;
+- The same advice applies to static fields, with one exception.
+- You can expose constants via **public static final** fields, assuming the constants form an **integral part of the abstraction provided by the class**.
+  -  By convention, such fields have names consisting of `capital letters`, with words separated by `underscores`.
+ - It is critical that these fields contain either primitive values or references to immutable objects.
+   - A field containing a reference to a mutable object has all the disadvantages of a non final field.
+   - While the reference cannot be modified, the referenced object can be modified-with disastrous results.\
+&nbsp;
+> **Note that a nonzero-length array is always mutable, so it wrong for a class to have a public static final array field, or an accessor that returns such a field.**
+![enter image description here](https://lh3.googleusercontent.com/1KXFg4SsMVizFZ7hxWpkQwxrGOwOqKgp7ZqcAid_3ysLjk9hY1uJ_nHmNvhffLBh1MQCUDa2LGUp)\
+&nbsp;
+
+    Solution 1
+ - Make the public array `private` and add a `public immutable list`.
+```java
+private static final Thing[] PRIVATE_VALUES = { ... };
+public static final List<Thing> VALUES = 
+Collections.unmodifiableList(Arrays.asList(PRIVATE_VALUES));
+```
+***
+
+    Solution 2
+-  Alternatively, you can make the array `private` and add a `public method` that returns a copy of a private array.
+```java
+private static final Thing[] PRIVATE_VALUES = { ... };
+public static final Thing[] values() {
+	return PRIVATE_VALUE.clone();
+}
+```
+***
+- As of Java 9, there are two additional, implicit access levels introduced as part of the *module system*.
+- **Module:** grouping of packages, like a package is a `grouping of classes`.
+- A module may explicitly export some of its packages via `export declarations` in its `module declaration` (which is by convention contained in a source file called **module-info.java**.
