@@ -166,3 +166,33 @@ public final class Time {
 }
 }
 ```
+## Item 17: Minimize Mutability
+- An immutable class is simply a class whose instances cannot be modified.
+- All of the information contained in each instance is fixed for the lifetime of the object, so no changes can ever be observed.\
+&nbsp;
+ - The **`Java Platform Libraries`** contain many immutable classes, including:
+    - String.
+    - The boxed primitive classes.
+    - BigInteger.
+    - BigDecimal.
+1. Immutable classes are easier to `design`, `implement`, and then `use` than mutable classes.
+2. They are less prone to error, and are more secure.
+***
+
+    To make a class immutable, follow these rules:
+
+   1. **Don't provide methods that modify the object's state.** (known as *mutators*).
+   2. **Ensure that the class can't be extended.**
+      - This prevents `careless` or `malicious` subclasses from compromising the immutable behavior of the class by behaving as if the object's state has changed.
+      - Preventing subclassing is generally accomplished by `making the class final`, but there is an alternative.
+  3. **Make all fields final.** 
+     - This clearly expresses your intent in a manner that is enforced by the system.
+     - Also, it is necessary to ensure correct behavior if a `reference` to a newly created `instance` is **`passed from one thread to another`** without `synchronization`.
+  4. **Make all fields private.** 
+     - This prevents clients from obtaining access to mutable objects referred referred to by fields and modifying these fields directly.
+     - While it is technically permissible for immutable classes to have `public final fields` containing primitive values or references to immutable objects, it is **`not recommended`** because it precludes changing the **`internal representation`** in a latter release.
+  5. **Ensure that exclusive access to any mutable components**.
+      - If your class has fields that refer to mutable objects, ensure that clients of the class **`cannot obtain references to these objects`**.
+	      - Never (1) initialize such a field to a client-provided object reference or return the field or (2) return the field from an accessor.
+	      - Make *`defensive copies`* in constructors, accessors, and **`readObject`** methods.
+
