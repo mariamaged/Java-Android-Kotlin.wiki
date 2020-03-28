@@ -196,3 +196,100 @@ public final class Time {
 	      - Never (1) initialize such a field to a client-provided object reference or return the field or (2) return the field from an accessor.
 	      - Make *`defensive copies`* in constructors, accessors, and **`readObject`** methods.
 
+### Example
+```java
+// Immutable complex number class
+public final class Complex {
+	private final double re;
+	private final double im;
+
+public Complex(double re, double im) {
+	this.re = re;
+	this.im = im;
+}
+
+public double realPart() {
+	return re;
+}
+public double imaginaryPart() {
+	return im;
+}
+
+public Complex plus(Complex c) {
+	return new Complex(re + c.re, im + c.im);
+}
+
+public Complex minus(Complex c) {
+	return new Complex(re - c.re, im - c.im);
+}
+
+public Complex times(Complex c) {
+	return new Complex(re * c.re - im * c.im, re * c.im + im * c.re);
+}
+
+public Complex dividedBy(Complex c) {
+	double tmp = c.re * c.re + c.im * c.im;
+	return new Complex((re * c.re + im * c.im) / tmp,
+					   (im * c.re - re * c.im) / tmp);
+
+}
+
+@Override
+public boolean equals(Object o) {
+if(o == this) 
+	return true;
+if(!(o instanceof Complex)) 
+	return false;	
+Complex c = (Complex) o;
+
+return Double.compare(c.re, re) == 0
+       && Double.compare(c.im, im) == 0;	
+}
+
+@Override
+public int hashCode() {
+	return 31 * Double.hashCode(re) + Double.hashCoode(im);
+}
+
+@Override
+public String toString() {
+	return "(" + re " + " + im + "i)";
+}
+}
+```
+> Notice how the arithmetic operations create and return a new **Complex** instance rather than `modifying this instance`.
+ - *Functional approach pattern*: methods return the result of applying a function to their operand, without modifying it.
+    - The **BigInteger** and **BigDecimal** classes did *not* obey this naming convention, and it led to many usage errors.
+ - *Procedural or imperative pattern*: in which methods apply a procedure to their operand, `causing its state to change`.
+***
+- **Immutable objects are inherently thread-safe; they require no synchronization**.
+   - They cannot be corrupted by multiple threads accessing them concurrently.
+   - This is far and away the easiest approach to achieve thread safety.
+   - Since no thread **`can ever observe any effect`** of another thread on an immutable object, **`immutable objects can be shared safely`.**
+   - Immutable classes should therefore encourage clients to reuse existing instances whenever possible.
+   - One easy way to do this is to provide `public static final constants` for commonly used values.
+```java
+public static final Complex ZERO = new Complex(0, 0);
+public static final Complex ONE = new Complex(1, 0);
+public static final Complex I = new Complex(0, 1);
+```
+- This step can be taken one step further.
+- An immutable class can provide **static factories** that `cache frequently requested instances when existing ones would do`.
+   - This reduces memory footprint.
+   - And garbage collection costs.
+- Opting for static factories in place of public constructors when designing a new class gives you the flexibility to add caching later, without modifying clients.\
+&nbsp;
+- A consequence of the fact that immutable objects can be shared freely is that you never have to make *defensive copies* of them.
+- In fact, you never have to make any copies at all because the copies would `forever be equivalent to the originals`.
+- Therefore, you need not and should not provide a **clone method** or **copy constructor**.
+- This was not understood in the early days of the Java platform, so the **String class** does have a copy constructor, but it should rarely, if ever, be used.
+***
+> **Not only can you share immutable objects, but they can share their internals.**
+ - For example, the BigInteger class uses a `sign magnitude` representation internally.
+   - The `sign` is represented by an `int`.
+   - The `magnitude` is represented by an `int array`.
+- The negate method produces a new BigInteger of `like magnitude` and `opposite sign`.
+- It does not copy the array even though it is mutable; the newly created BigInteger points to the same internal array as the original.
+***
+> **Immutable objects make great building blocks for other objects, whether mutable or immutable.**
+- It is much easier to maintain the invariants of a complex object if you know that its component will not change underneath.
