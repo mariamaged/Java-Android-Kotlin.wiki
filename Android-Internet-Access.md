@@ -40,32 +40,31 @@
 ```yaml
 {
    "items": [
-	{
-	"question_id": 17196927,
-	"creation_date": 1371660594,
-	"last_activity_date": 1371660594,
-	"score": 0,
-	"answer_count": 0,
-	"title": "ksoap2 failing when in 3G",
-	"tags": ["android", "ksoap2", "3g" ],
-	"view_count": 2, 
-	"owner": { 
-	"user_id": 773259, 
-	"display_name": "SparK", 
-	"reputation": 513, 
-	"user_type": "registered", 
-	"profile_image": "http://www.gravatar.com/avatar/ 511b37f7c313984e624dd76e8cb9faa6?d=identicon&r=PG", 
-	"link": "http://stackoverflow.com/users/773259/spark" 
+{
+"question_id": 17196927,
+"creation_date": 1371660594,
+"last_activity_date": 1371660594,
+"score": 0,
+"answer_count": 0,
+"title": "ksoap2 failing when in 3G",
+"tags": ["android", "ksoap2", "3g" ],
+"view_count": 2, 
+"owner": { 
+"user_id": 773259, 
+"display_name": "SparK", 
+"reputation": 513, 
+"user_type": "registered", 
+"profile_image": "http://www.gravatar.com/avatar/ 511b37f7c313984e624dd76e8cb9faa6?d=identicon&r=PG", 
+"link": "http://stackoverflow.com/users/773259/spark" 
 	}, 
-	"link": "http://stackoverflow.com/questions/17196927/ksoap2-failing-when-in-3g", 
-	"is_answered": false 
-	} 
-	], 
-	"quota_remaining": 9991, 
-	"quota_max": 10000, 
-	"has_more": true 
-	}
-
+"link": "http://stackoverflow.com/questions/17196927/ksoap2-failing-when-in-3g", 
+"is_answered": false 
+} 
+], 
+"quota_remaining": 9991, 
+"quota_max": 10000, 
+"has_more": true 
+}
 ```
 - We get back a JSON object, where our questions are found under the name of **items**.
   - **items** is a JSON array of objects, where each JSON object represents a single question, with fields like `title` and `link`.
@@ -128,10 +127,8 @@ public void run() {
 	HttpURLConnection c = (HttpURLConnection) new URL(SO_URL).openConnection();
 	try {
 	InputStream in = c.getInputStream();
-	BufferedReader reader = 
-					new BufferedReader(new InputStreamReader(in));
-	SOQuestions questions = 
-					new Gson().fromJson(reader, SOQestions.class);	
+	BufferedReader reader = new BufferedReader(new InputStreamReader(in));
+	SOQuestions questions = new Gson().fromJson(reader, SOQestions.class);	
 	reader.close();
 
 	EventBus.getDefault().post(new QuestionsLoadedEvent(questions));							
