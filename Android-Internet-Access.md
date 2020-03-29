@@ -165,5 +165,97 @@ public class QuestionsLoadedEvent {
 }
 }
 ```
+### A Fragment for Questions
+```java
+package com.mariamaged.android.internetaccess;  
+  
+import android.app.ListFragment;  
+import android.os.Bundle;  
+import android.text.Html;  
+import android.view.View;  
+import android.view.ViewGroup;  
+import android.widget.ArrayAdapter;  
+import android.widget.ListView;  
+import android.widget.TextView;  
+  
+import org.greenrobot.eventbus.EventBus;  
+import org.greenrobot.eventbus.Subscribe;  
+import org.greenrobot.eventbus.ThreadMode;  
+  
+import java.util.List;  
+  
+public class QuestionsFragment extends ListFragment {  
+    private boolean loadRequested = false;  
+  
+    @Override  
+  public void onCreate(Bundle savedInstancesState) {  
+        super.onCreate(savedInstancesState);  
+  
+        setRetainInstance(true);  
+    }  
+  
+    @Override  
+  public void onViewCreated(View view, Bundle savedInstanceState) {  
+        super.onViewCreated(view, savedInstanceState);  
+        if (!loadRequested) {  
+            loadRequested = true;  
+            new LocalThread().start();  
+        }  
+    }  
+  
+    @Override  
+  public void onResume() {  
+        super.onResume();  
+        EventBus.getDefault().register(this);  
+    }  
+  
+    @Override  
+  public void onPause() {  
+        EventBus.getDefault().unregister(this);  
+        super.onPause();  
+    }  
+  
+    @Override  
+  public void onListItemClick(ListView l, View v, int position, long id) {  
+        Item item = ((ItemsAdapter) getListAdapter()).getItem(position);  
+        ((Contract) getActivity()).onQuestion(item);  
+    }  
+  
+    @Subscribe(threadMode = ThreadMode.MAIN)  
+    public void onQuestionsLoaded(QuestionsLoadedEvent event) {  
+        setListAdapter(new ItemsAdapter(event.questions.items));  
+    }  
+  
+    class ItemsAdapter extends ArrayAdapter<Item> {  
+        ItemsAdapter(List<Item> items) {  
+            super(getActivity(), android.R.layout.simple_list_item_1, items);  
+        }  
+  
+        @Override  
+  public View getView(int position, View convertView, ViewGroup parent) {  
+            View row = super.getView(position, convertView, parent);  
+            TextView title = row.findViewById(android.R.id.text1);  
+            title.setText(Html.fromHtml(getItem(position).title));  
+  
+            return row;  
+        }  
+    }  
+  
+    public interface Contract {  
+        void onQuestion(Item question);  
+    }  
+  
+  
+}
+```
+1. **onCreate()**: 
+     - We mark that the fragment should be retained, so if the activity undergoes a configuration change, this fragment `will stick around`.
+2. **onViewCreated():**
+    - We fork the LocalThread thread.
+    - Hence, once we have our questions, our retained fragment, will hold onto that model data for us.
+    - To avoid duplicating the **LocalThread**, if a configuration change occurs sometime after our fragment was initially created, we track `whether or not we have already requested our data load` via a loadRequested flag.
+3. **onResume() and onPause():**
+   - We register and unregister from the EventBus.
+
 
  
