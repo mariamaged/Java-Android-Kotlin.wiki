@@ -91,7 +91,6 @@ public String toString() {
 - So we need Java class that contains the data members we need from that outer JSON object, here named **`SOQuestions`**.
 
 ```java
-
 package com.commonsware.android.hurl;
 
 import java.util.List;
@@ -142,6 +141,27 @@ finally {
 catch (Exception e) { 
 Log.e(getClass().getSimpleName(), "Exception parsing JSON", e); 
 }
+}
+}
+```
+- LocalThread: 
+   - Creates a HTTPURLConnection by creating a URL for our Stack Over Flow API endpoint and opening a connection.
+   - Creates a BufferedReader wrapped around the InputStream for the HTPP connection.
+   - Parses the JSON we get back from the HTTP request via a GSON instance, loading the data into an instance of our SOQuestions.
+   - Close the BufferedReader (and the InputStream by extension).
+   - Post a QuestionsLoadedEvent to greenbot's  EventBus, to let somebody know that our questions exist.
+   - Log messages into the Logcat in case of errors.
+
+#### QuestionsLoadedEvent
+- It is a simple wrapper around an SOQuestions instance, serving as an event class form use with EventBus:
+```java
+package com.commonsware.android.hurl;
+
+public class QuestionsLoadedEvent {
+	final SOQuestions questions;
+
+	QuestionsLoadedEvent(SOQuestions questions) {
+	this.questions = questions;
 }
 }
 ```
