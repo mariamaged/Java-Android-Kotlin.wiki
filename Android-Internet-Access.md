@@ -255,7 +255,82 @@ public class QuestionsFragment extends ListFragment {
     - Hence, once we have our questions, our retained fragment, will hold onto that model data for us.
     - To avoid duplicating the **LocalThread**, if a configuration change occurs sometime after our fragment was initially created, we track `whether or not we have already requested our data load` via a loadRequested flag.
 3. **onResume() and onPause():**
-   - We register and unregister from the EventBus.
+     - We register and unregister from the EventBus.
+     - Our **`onQuestionsLoaded()`** method will be called when the  `QuestionsLoadedEvent` is raised by  `LocalThread`.
+    - And there we hold into the loaded questions and populate the ListView.
+    - We use an ItemAdapter, which knows how to render an **`Item`** as a simple **`ListView row`** showing the question title.
+    - The ItemsAdapter uses **`Html.fromHtml()`** to populate the ListView rows, not because Stack OverFlow hands back titles with `HTML tags`, but because StackOverFlow back titles with `HTML entity references`, and Html.fromHtml() should handle many of those.
+4. **onListItemClick():** 
+   - We find the Items associated with the row that the user clicked on.
+   - Then call an `onQuestion()` method on our hosting activity.
+   - This activity needs to `implement` the `Contract` interface, so we can call the `onQuestion()` method on whatever activity that happens to host that fragment.
 
+### An Activity for Orchestration
+```java
+
+```
+- Hence, MainActivity is serving in an orchestration rule.
+  - **QuestionsFragment** is a `local controller`, handing `direct events` raised by its `widgets` (a ListView).
+  - **MainActivity** is responsible for handling a events that `trascend` an individual fragment- in this case, it `starts a browser` to view the clicked-upon question.
+
+### Result
+![enter image description here](https://lh3.googleusercontent.com/5DqzhaDI9CZ8a-sRUsW0TyczSS0NTf0qSCszg3a1d2m3jMgm6T_ZGmiM15UPn5mItEEEyJ9iljAh)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/6mDuhmknIbut1OwFY0RP5AZ2VqIT-AG0TRua8oVlsSyP2rplvjBmYn5yIiFhli5LFjXnEBEjjquh)
+
+## What Android Brings to the Table
+- Google has augmented HttpUrlConnection to do more stuff to help developers.
+   - It automatically uses **`GZip`** compression on requests, adding the appropriate HTTP header and automatically **`decompressing any compressed responses`**.
+   - It uses `Sever Name Indication` to help work with several HTTPS hosts sharing a single API address.
+   - API level **`13`** (Android 4.0) added an **`HttpResponseCache`** implementation of the **`java.net.ResponseCache`** base class, that can be installed to offer transparent caching of your HTTP requests.
+
+#### Testing with StrictMode 
+- By default, Android will crash your app with a **`NetworkOnMainThreadException`** if your try to perform `Network I/O` on the main application thread.
+
+## What About HttpClient?
+> Many developers use this, as they prefer the richer API offered by this library over the somewhat clunky approach used by `java.net`.
+
+> This was the more stable option prior to Android 2.3.
+
+- There are few reasons why this is no longer recommended, **`for Android 2.3 and beyond`**:
+   - The core Android team is better able to `add capabilities` to the **`java.net`** implementation while maintaining `backwards compatibility`, because its API is `more narrow`.
+   - The `problems` previously experienced on Android with the **`java.net`** implementation have been largely been `fixed`.
+   - The  Apache HttpClient project continuously evolves its API. 
+      - This means that Android will continue to fall further and further behind the leatses-and-greatest from Apache.
+      - As Android insists on maintaining the best possible backward compatibility.
+      - And therefore cannot take on newer-but-different HttpClient versions.
+  - Google officially deprecated this API in `Android 5.1`.
+  - Google officially removed this API in `Android 6.0`.
+
+***
+- If you have a legacy code that uses the HttpClient API, please consider using `Apache's standalone edition` of **HttpClient** for Android.\
+&nbsp;
+- And, if you cannot do any of that, and you are using Gradle for your builds (e.g., you are using Android Studio's default settings), you can use **`useLibrary 'org.apache.http.legacy'`** to the android closure to give you access to Android's stock HttpClient API:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/SN9IsrXnqWCvLSveT9vJnj5pAVxX8y1OHo0RToxcm0OWjPTmPStUokHU7oRfGTLo61zz59FZMcLV)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/BJInpHUzVUCtIc3Xo19XLkNf39I8e-hXPv_cAdSPUQlAoeplYPSrlwDYNEgg14ka_wbbZb3zNiw5)
+
+### HTTP via DownloadManager 
+- If your objective is to `download some large file`, you may be better served by using **`DownloadManager`**, as it handles a lot of low-level complexities for you.
+- For example,
+   - If you start a download on WiFi, and the user leaves the building.
+   - And the device fails over to some mobile data, you need to reconnect to the server.
+   - And either start the download again or use some content negotiation to pick up from where you left.
+   - **`DownloadManager`** handles that.
+
+### Using Third-Party Libraries
+- To some extent, the best answer is to not write the code yourself, but rather use some existing library that handles both the:
+   - Internet I/O.
+   - And any required threading.
+   - And data parsing.
+- This is commonplace when accessing public Web services - either because:
+   -  The firm behind the Web service has released a library.
+   - Or because somebody in the community has released a library for that Web service.\
+ &nbsp;
+ - Examples include:
+   - `Using JTwitter to access Twitter's API`.
+   - `Using Amazon's library to access various AWS APIs, including S3, SimpleDB, and SQS`.
+   - `Using the Dropbox SDK for accessing DropBox folder and files`.
 
  
