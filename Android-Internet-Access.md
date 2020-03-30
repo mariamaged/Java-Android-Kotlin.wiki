@@ -305,7 +305,8 @@ public class QuestionsFragment extends ListFragment {
 ***
 - If you have a legacy code that uses the HttpClient API, please consider using `Apache's standalone edition` of **HttpClient** for Android.\
 &nbsp;
-- And, if you cannot do any of that, and you are using Gradle for your builds (e.g., you are using Android Studio's default settings), you can use **`useLibrary 'org.apache.http.legacy'`** to the android closure to give you access to Android's stock HttpClient API:\
+- And, if you cannot do any of that, and you are using Gradle for your builds (e.g., you are using Android Studio's default settings), you can use **`useLibrary 'org.apache.http.legacy'`** to the android closure to give you access to Android's `stock HttpClient API`:
+   - Use it when compiling against `SDK 23+`. The library is already there in the target platform.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/SN9IsrXnqWCvLSveT9vJnj5pAVxX8y1OHo0RToxcm0OWjPTmPStUokHU7oRfGTLo61zz59FZMcLV)\
 &nbsp;
@@ -323,7 +324,8 @@ public class QuestionsFragment extends ListFragment {
 - To some extent, the best answer is to not write the code yourself, but rather use some existing library that handles both the:
    - Internet I/O.
    - And any required threading.
-   - And data parsing.
+   - And data parsing.\
+&nbsp;
 - This is commonplace when accessing public Web services - either because:
    -  The firm behind the Web service has released a library.
    - Or because somebody in the community has released a library for that Web service.\
@@ -332,5 +334,167 @@ public class QuestionsFragment extends ListFragment {
    - `Using JTwitter to access Twitter's API`.
    - `Using Amazon's library to access various AWS APIs, including S3, SimpleDB, and SQS`.
    - `Using the Dropbox SDK for accessing DropBox folder and files`.
+
+***
+- However, beyond **`the classical potential library problems`**, you may encounter another when it comes to using libraries for accessing Internet services: `versioning`.
+   - JTwitter bundles the **org.json** classes in its **JAR**, which will be superseded by `Android's own copy`, and if the JTwitter version of the classes have a different API, JTwitter would crash.
+   - Libraries dependent upon HttpClient might be dependent upon on a version with a different API (e.g., `4.1.1`) than is in Android (`4.0.2` beta).
+
+### SSL
+> HTTPS - SSL-encrypted HTTP operations.
+- Normally, SSL "just works" by using an `https:// URL`.
+- Hence, typically, there is little that you need to do to enable simple encryption.
+- In fact, on `Android 9.0`, by default, you *have* to use SSL - attempts to use plain HTTP will fail.
+- However, there are other aspects of SSL to consider, including:
+   - What if the server is not using an SSL certificate that Android will honor, such as self-signed certificate?
+   - What about man-in-the-middle attacks, hacked certificate authorities, and the like?
+
+### Using HTTP Client Libraries
+> Not surprisingly, there are a variety of third-party libraries designed to assist with this.
+- Some are designed to provide access to a specific API.
+- However, others are more general-purpose, designed to make `writing HTTP operations` a bit easier, by handling things like:
+  - **`Retries`** (e.g., device failed over from WiFi to mobile data mid-transaction).
+  - **`Threading`** (e.g., handling doing the Internet work on the background thread for you).
+  - **`Data parsing and marshaling`**, for well-known formats (e.g., JSON).
+
+#### OkHttp
+> OkHttp implements its own Http client code, one that offers `many improvements`.
+1. **Support for SPDY:** 
+    - A Google sponsored enhanced version of HTTP.
+    - Going beyond classic HTTP "keep-alive" support to allow for many requests and responses to be delivered over the same socket connection.
+     - This, in return, evolved into `HTTP/2`.
+     - Many Google APIs are served by SPDY- or HTTP/2-capable servers, and HTTP/2 is gaining popularity overall.
+
+> Note that a version of OkHttp lies behind the standard implementation of `HttpUrlConnection` in `Android 4.4 and higher` - this is where Android SDPY support comes from.
+
+> Beyond OkHttp wraps up common HTTP performance-improvement patterns, such as:
+>  - **GZip compression**.
+>  - **Response caching.**
+>  - **Connection pooling.**
+
+***
+
+    Dependency
+![enter image description here](https://lh3.googleusercontent.com/T7igzv6M8Y-OVezLG0rwxG-znufIiiUJrOnGNeX-0wUczXk-gZmbY8LPVV06-OMF_JfDq0gWLo0c)
+
+- OkHttp offer two `flavors of HTTP API`:
+   - Synchronous.
+   - Asynchronous.
+- **Synchronous call:** 
+  - The call blocks until the HTTP I/O is completed (or, at least, the headers are downloaded).
+- **Asynchronous call:** 
+   - That initial pulse of network I/O is handled on the background thread.
+- The general rule of thumb is:
+   - If you can work with the `raw HTTP response`, and `it's short`, use the **`Asynchronous API`**, as it saves you from having to fuss with your own thread.
+   - If the response requires `significant post-retrieval work`, use your own background thread and use the **`Synchronous API`**.\
+&nbsp;
+- In our case, while we need to parse the JSON using Gson, the Web service response is fairly short, so we can get away with doing that parsing on the main application thread.
+```java
+package com.mariamaged.android.internetaccess1;  
+  
+import android.os.Bundle;  
+import android.text.Html;  
+import android.util.Log;  
+import android.view.View;  
+import android.view.ViewGroup;  
+import android.widget.ArrayAdapter;  
+import android.widget.ListView;  
+import android.widget.TextView;  
+import android.widget.Toast;  
+  
+import androidx.annotation.NonNull;  
+import androidx.annotation.Nullable;  
+import androidx.fragment.app.ListFragment;  
+  
+import com.google.gson.Gson;  
+import com.mariamaged.android.internetaccess.Item;  
+import com.mariamaged.android.internetaccess.SOQuestions;  
+import com.mariamaged.android.internetaccess.QuestionsFragment.Contract;  
+  
+import java.io.BufferedReader;  
+import java.io.IOException;  
+import java.io.Reader;  
+import java.util.List;  
+  
+import okhttp3.Call;  
+import okhttp3.Callback;  
+import okhttp3.OkHttpClient;  
+import okhttp3.Request;  
+import okhttp3.Response;  
+  
+public class QuestionsFragment extends ListFragment {  
+  
+    static final String SO_URL = "https://api.stackexchange.com/2.1/questions?" + "order=desc&sort=creation&site=stackoverflow&tagged=android";  
+  
+    @Override  
+  public void onCreate(Bundle savedInstanceState) {  
+        super.onCreate(savedInstanceState);  
+        setRetainInstance(true);  
+    }  
+  
+    @Override  
+  public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {  
+        super.onViewCreated(v, savedInstanceState);  
+  
+        OkHttpClient client = new OkHttpClient();  
+        Request request = new Request.Builder().url(SO_URL).build();  
+  
+        client.newCall(request).enqueue(new Callback() {  
+            @Override  
+  public void onFailure(Call call, final IOException e) {  
+                if (getActivity() != null && !getActivity().isDestroyed()) {  
+                    getActivity().runOnUiThread(  
+                            () -> Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_LONG).show());  
+                }  
+                Log.e(getClass().getSimpleName(), "Exception parsing JSON", e);  
+            }  
+  
+            @Override  
+  public void onResponse(Call call, Response response) throws IOException {  
+                Reader in = response.body().charStream();  
+                BufferedReader reader = new BufferedReader(in);  
+  
+                SOQuestions questions = new Gson().fromJson(reader, SOQuestions.class);  
+  
+                reader.close();  
+  
+                if (getActivity() != null && !getActivity().isDestroyed())  
+                    getActivity().runOnUiThread(() -> setListAdapter(new ItemsAdapter(questions.items)));  
+  
+            }  
+        });  
+    }  
+  
+    class ItemsAdapter extends ArrayAdapter<Item> {  
+        ItemsAdapter(List<Item> items) {  
+            super(getActivity(), android.R.layout.simple_list_item_1, items);  
+        }  
+  
+        @Override  
+  public View getView(int position, View convertView, ViewGroup parent) {  
+            View row = super.getView(position, convertView, parent);  
+            TextView title = row.findViewById(android.R.id.text1);  
+            title.setText(Html.fromHtml(getItem(position).title));  
+  
+            return row;  
+        }  
+    }  
+  
+    @Override  
+  public void onListItemClick(ListView l, View v, int position, long id) {  
+        Item item = ((ItemsAdapter)getListAdapter()).getItem(position);  
+  
+        ((Contract)getActivity()).onQuestion(item);  
+    }  
+}
+```
+- We can create an HTTPClient object, which is our gateway to using OkHttp.
+- In this case, we create **`one per request`**.
+  - That is not necessary- if we are going to make lots of requests, we could create the OkHttpClient request once.
+- You can also use an **`OkHttpClient.Builder`** to create OkHttpClient, with a `variety of configuration options`, such as rules for caching and SSL.
+  - In our case, we just use a `standard configuration`, using `OkHttp's defaults`.
+
+
+
 
  
