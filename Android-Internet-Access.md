@@ -556,6 +556,60 @@ public interface StackOverflowInterface {
       1. **order** for whether the results should be ascending (asc) or descending (desc) 
       2. **sort** to indicate how the questions should be sorted, such as `creation` to sort by time when the question was posted.
       3. **site** to indicate what Stack Exchange site we are querying (e.g., stackoverflow).
+- The method name can be whatever you want.
+- If you have additional query parameters that vary dynamically, you use the `@Query` annotation on `String parameters` to have them added to the end of the URL.
+- The return type is `Call`.
+  - This works akin to the Call from OkHttp, in that it represents an HTTP call to be made.
+- Curiously, we will **`never create an implementation of the StackOverflowInterface`** ourselves.
+  - Instead, Retrofit generates one for us, with code that implements our requested behaviours.
+
+### Making the Request
+```java
+@Override  
+public void onViewCreated(View v, Bundle savedInstanceState) {  
+    super.onViewCreated(v, savedInstanceState);  
+  
+    Retrofit retrofit = new Retrofit.Builder()  
+            .baseUrl("https://api.stackexchange.com")  
+            .addConverterFactory(GsonConverterFactory.create())  
+            .build();  
+  
+    StackOverflowInterface so  = retrofit.create(StackOverflowInterface.class);  
+    so.questions("android").enqueue(this);  
+}
+```
+- We create a Retrofit instance when using Retrofit, by means of a Retrofit.Builder.
+- Here, we prove two bits of configuration:
+   - The **`base URL`** to use to complete the URLs defined in StackOverflowInterface, and
+   - The **`converter`** to use to convert our Web service responses into our desired model objects.\
+&nbsp;
+- Then, we tell the Retrofit instance to `create()` an `instance` of StackOverflowInterface.
+> Under the covers, Retrofit generates a class that implements **`StackOverflowInterface`**, creates an instance of that class and that returns that instance to us.
+- Since that object implements StackOverflowInterface, we can call our `questions()` method to ask for the Android questions.
+  -  `questions()` returns a `Call`, and we either `execute` or `enqueue` the work, just as we would with OkHttp.
+  - In this case, the fragment itself implements that interface:
+```java
+public class QuestionsFragment extends ListFragment implements 
+Callback<SOQuestions> {
+}
+```
+- And, as with OkHttp, we need to implement `onResponse()`  and `onFailure()` methods.
+- However, this time, we are called on the `main application thread`, not a background thread, and so we do not have to fuss with arranging for our UI updates to be done on the main application thread.
+- Plus, `onResponse()` gets the parsed results directly - we do not need to invoke Gson for that:
+```java
+@Override  
+public void onResponse(Call<SOQuestions> call, Response<SOQuestions> response) {  
+  
+    com.mariamaged.android.internetaccess.QuestionsFragment qf = new com.mariamaged.android.internetaccess.QuestionsFragment();  
+    setListAdapter(qf.new ItemsAdapter(response.body().items));  
+}  
+  
+@Override  
+public void onFailure(Call<SOQuestions> call, Throwable t) {  
+    Toast.makeText(getActivity(), t.getMessage(), Toast.LENGTH_LONG).show();  
+    Log.e(getClass().getSimpleName(), "Exception from Retrofit request to StackOverflow", t);  
+}
+```
 
 
 
