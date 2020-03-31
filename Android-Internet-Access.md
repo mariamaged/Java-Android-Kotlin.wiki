@@ -368,10 +368,13 @@ public class QuestionsFragment extends ListFragment {
 > Note that a version of OkHttp lies behind the standard implementation of `HttpUrlConnection` in `Android 4.4 and higher` - this is where Android SDPY support comes from.
 
 > Beyond OkHttp wraps up common HTTP performance-improvement patterns, such as:
->  - **GZip compression**.
->  - **Response caching.**
->  - **Connection pooling.**
+>  - **Transparent GZip compression**.
+>  - **Response caching to avoid the network completely for repeated requests.**
+>  - **Connection pooling (if HTTP/2 is not available).**
 
+> OkHttp supports `Android 2.3` and above.
+
+> For Java, the minimum requirement is `1.7`.
 ***
 
     Dependency
@@ -385,7 +388,7 @@ public class QuestionsFragment extends ListFragment {
 - **Asynchronous call:** 
    - That initial pulse of network I/O is handled on the background thread.
 - The general rule of thumb is:
-   - If you can work with the `raw HTTP response`, and `it's short`, use the **`Asynchronous API`**, as it saves you from having to fuss with your own thread.
+   - If you can work with the `raw HTTP response`, and `it's short`, use the **`Asynchronous API`**, as it saves you from having to `fuss with your own thread`.
    - If the response requires `significant post-retrieval work`, use your own background thread and use the **`Synchronous API`**.\
 &nbsp;
 - In our case, while we need to parse the JSON using Gson, the Web service response is fairly short, so we can get away with doing that parsing on the main application thread.
@@ -488,11 +491,71 @@ public class QuestionsFragment extends ListFragment {
     }  
 }
 ```
-- We can create an HTTPClient object, which is our gateway to using OkHttp.
-- In this case, we create **`one per request`**.
+- We can create an `HTTPClient object`, which is our gateway to using OkHttp.
+- In this case, we create `one per request`.
   - That is not necessary- if we are going to make lots of requests, we could create the OkHttpClient request once.
 - You can also use an **`OkHttpClient.Builder`** to create OkHttpClient, with a `variety of configuration options`, such as rules for caching and SSL.
-  - In our case, we just use a `standard configuration`, using `OkHttp's defaults`.
+  - In our case, we just use a `standard configuration`, using `OkHttp's defaults`.\
+ &nbsp;
+- We then create a `Request object` that represents our desired HTTPS request.
+- By default, this will perform a **HTTPS GET** request, but we could configure the Request.Builder to use a `different HTTP method`, etc.\
+ &nbsp;
+- Then, we call a `Call object`, by asking the OkHttpClient to create a call via `newCall()`, passing in the Request that describes the call to make.
+- At this point, while the call is configured, it has *not* begun to do any network I/O.
+- That waits until we call `execute()` or `enqueue()` on the Call object.
+   - **execute()** performs that call synchronously.
+   - **enqueue()** performs its asynchronously.\
+&nbsp;
+- **enqueue()** takes a `Callback object`, describing what to do when we get our result and what to do if there is some sort of (1) connectivity error or a (2) bad HTTP response.
+   - `onResponse()` handles the `positive result`.
+   - `onResponse()` is called on the background thread, so we cannot update the UI and do not even know if our activity is still alive.
+   - So, if we are still attached to the activity and the activity is not destroyed, we use `runOnUiThread()` to update our ListView on the `main application thread`.
+
+### Retrofit
+> Many time, when working with HTTP requests, our needs are fairly simple: just retrieve some **`JSON`** (or other structured data, such as **`XML`**) from some Web service, or perhaps upload some JSON to that Web service.
+
+- Retrofit accomplishes this through the cunning use of:
+   - Annotations.
+   - Reflection.
+   - OkHttp.
+***
+
+    Dependencies
+![enter image description here](https://lh3.googleusercontent.com/yAbE_Sporj9XkKyHXLwrqjEjpWcEQU_dyf38cfB4cy9p3KHryjZ6RXV6Jq4sbFaMu-RQi9JT5rdY)
+
+- This automatically pulls in compatible versions of Gson and OkHttp, courtesy of transitive dependencies.
+
+### Create the Interface
+- Since we are using Gson to parse our JSON, we can use the same `Item` and `SOQuestions` classes as before.
+- However, we need to tell Retrofit more about where our JSON is coming from.
+   - To do this, we need to create a Java interface with some **`specific Retrofit-supplied annotations`**, documenting:
+     - The HTTP `operations` that we wish to perform.
+     - The `path` (and, if needed, `query parameters`) to apply an HTTP operation to
+     - The per-request data to configure the HTTP operation, such as the (1) `dynamic portions of the path` for a REST-style API, or (2) `additional query parameters to attach to the URL`.
+     - What `objects` should be used for pouring the HTTP response into.
+
+```java
+package com.mariamaged.android.internetaccess4;  
+  
+import com.mariamaged.android.internetaccess.SOQuestions;  
+  
+import retrofit2.Call;  
+import retrofit2.http.GET;  
+import retrofit2.http.Query;  
+  
+  
+public interface StackOverflowInterface {  
+    @GET("/2.1/questions?order=desc&sort=creation&site=stackoverflow")  
+    Call<SOQuestions> questions(@Query("tagged") String tags);  
+}
+```
+- Each method in the interface should have an `annotation` identifying the `HTTP operation` to perform, such as **@GET** or **@POST**.
+   - The parameter to the annotation is `path for the request` and any `fixed query parameters`.
+   - In our case, we are using the path documented by Stack Exchange for retrieving questions (/2.1/questions).
+   - Plus, some fixed query parameters:
+      1. **order** for whether the results should be ascending (asc) or descending (desc) 
+      2. **sort** to indicate how the questions should be sorted, such as `creation` to sort by time when the question was posted.
+      3. **site** to indicate what Stack Exchange site we are querying (e.g., stackoverflow).
 
 
 
