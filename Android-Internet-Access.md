@@ -610,7 +610,121 @@ public void onFailure(Call<SOQuestions> call, Throwable t) {
     Log.e(getClass().getSimpleName(), "Exception from Retrofit request to StackOverflow", t);  
 }
 ```
+### Picasso
+> Sometimes, what you want to download is not JSON, or XML, or any sort of structured data.
 
+> Sometimes, it is an image.
+
+- **Picasso** is a library from Square that is designed to help with `asynchronously` loading images, whether those images come from:
+   - HTTP requests.
+   - Local files.
+   - A **`ContentProvider`**.
+- In addition to doing the loading synchronously, Picasso simplifies many operations on those images, such as:
+   1. Caching those results in memory (or optionally on disk for HTTP requests).
+   2. Displaying `placeholder images` while the real images are being loaded, and displaying error images if there was a problem in loading the image.
+   3. Transforming the image, such as `resizing` or `cropping` it to fit a certain amount of space.
+   4. Loading the images directly into an ImageView of your choice.
+      - Even handling where that ImageView is recycled.
+      - (e.g., part of a row in a ListView, where the user scrolled while an image for that ImageView was still loading, and now *another* image is destined for that same ImageView when the row was recycled).
+
+***
+
+    Dependencies
+   
+![enter image description here](https://lh3.googleusercontent.com/2YiwYUHSV-O7TTKJZ8yoEvK6MCxPS4zO2gYoKrZlp_e_O7QusNaJFKOZmhn4Nkn2pFA_hnrF3dHS)
+
+### Updating the Model
+- Our original data did not include information about the owner.
+- Hence, we need to augment our data model, so Retrofit pulls that information out of the StackOverflow JSON and makes it available to us.
+- To that end, we now have an **`Owner`** class, holding onto the one piece of information we need about the owner: `the URL to the avatar (a.k.a, "profile image").
+
+```java
+package com.mariamaged.android.internetaccess5;  
+  
+import com.google.gson.annotations.SerializedName;  
+  
+public class Owner {  
+    @SerializedName("profile_image") String profileImage;  
+}
+```
+- The **`JSON key`** for the Stack Overflow API is **`profile_image`**.
+   - Underscores are not the conventional way of separating words in Java data member.
+   - Java samples usually use the `"camelCase"`.
+ - The default behviour of retrofit would require us to name our data member profile_image to match the JSON.\
+&nbsp;
+- However, under the covers, retrofit is using Google's Gson to do the mapping from JSON to objects.
+- Gson supports a **`@SerializedName`** annotation, to indicate the `JSON key to use for this data member`.
+
+```java
+package com.mariamaged.android.internetaccess5;  
+  
+public class Item {  
+    public String title;  
+    public String link;  
+    public Owner owner;  
+  
+    public String toString() {  
+        return(title);  
+    }  
+}
+```
+### Requesting the Images
+- Using Picasso is extremely simple, as it offers a fluent interface that allows us to set up a request in a `single Java statement`.\
+&nbsp;
+- The statement begins with a call to the static **`with()`** method on the Picasso class, where we apply a **Context** such as our **activity** for Picasso to use.
+- In between those calls, we can other calls, as with() and most other methods on a Picasso object return the Picasso object itself.\
+&nbsp;
+ - Indicate that we want to **`load()`** an image found at a certain URL, identified by the profileImage data member of the owner class.
+- Say that we want to **`fit()`** the image to our target **`ImageView`**.
+- Specify that the image should be resized using **`centerCrop()`** rules, to            
+    1. Center the image within the desired size (if it is smaller on one or both axes).
+    2. Crop the image (if it is larger on one or both axes). 
+- Indicate that we want to put a certain **`drawable resource`** as the **`placeholder()`** .
+- State that we want to show a certain drawable resource in the **`ImageView`** in case of an **`error()`** when the image was being loaded.
+- The statement *ends* with a call to **`into()`**, indicating the **`ImageView`** into which Picasso should load an image.
+
+
+```java
+Picasso.with(getActivity())
+.load(item.owner.profileImage)
+.fit()
+.centerCrop() 
+.placeholder(R.drawable.owner_placeholder) 
+.error(R.drawable.owner_error)
+.into(icon);
+```
+
+### The Rest of the Story
+```java
+public class ItemsAdapter extends ArrayAdapter<Item> {  
+    public ItemsAdapter(List<Item> items) {  
+        super(getActivity(), R.layout.row, R.id.title, items);  
+    }  
+  
+    @Override  
+  public View getView(int position, View convertView, ViewGroup parent) {  
+        View row = super.getView(position, convertView, parent);  
+        Item item = getItem(position);  
+  
+        ImageView icon = row.findViewById(R.id.icon);  
+        Picasso.with(getActivity())  
+                .load(item.owner.profileImage)  
+                .fit()  
+                .centerCrop()  
+                .placeholder(R.drawable.owner_placeholder)  
+                .error(R.drawable.owner_error)  
+                .into(icon);  
+  
+        TextView title = row.findViewById(R.id.title);  
+        title.setText(Html.fromHtml(item.title));  
+  
+        return (row);  
+    }  
+}
+```
+
+### Result
+![enter image description here](https://lh3.googleusercontent.com/BFQbJ0HpSV9ymJwo3yzO6EbNDHfgC-D4TNMWGNRnZhvs5DUe586BpX-SlneJ4c4fi43eFuspoTYu)
 
 
 
