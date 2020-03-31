@@ -267,6 +267,34 @@ public class QuestionsFragment extends ListFragment {
 
 ### An Activity for Orchestration
 ```java
+package com.mariamaged.android.internetaccess5;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+
+import androidx.fragment.app.FragmentActivity;
+
+
+
+public class MainActivity extends FragmentActivity implements QuestionsFragment.Contract {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+
+        super.onCreate(savedInstanceState);
+        if(getSupportFragmentManager().findFragmentById(android.R.id.content) == null) {
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(android.R.id.content, new QuestionsFragment())
+                    .commit();
+        }
+    }
+
+    @Override
+    public void onQuestion(Item question) {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(question.link)));
+    }
 
 ```
 - Hence, MainActivity is serving in an orchestration rule.
@@ -636,7 +664,7 @@ public void onFailure(Call<SOQuestions> call, Throwable t) {
 ### Updating the Model
 - Our original data did not include information about the owner.
 - Hence, we need to augment our data model, so Retrofit pulls that information out of the StackOverflow JSON and makes it available to us.
-- To that end, we now have an **`Owner`** class, holding onto the one piece of information we need about the owner: `the URL to the avatar (a.k.a, "profile image").
+- To that end, we now have an **`Owner`** class, holding onto the one piece of information we need about the owner: `the URL to the avatar (a.k.a, "profile image")`.
 
 ```java
 package com.mariamaged.android.internetaccess5;  
