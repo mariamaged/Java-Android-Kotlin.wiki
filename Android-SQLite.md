@@ -149,5 +149,54 @@ public void onCreate(SQLiteDatabase db) {
 - Since normally you are moving forward with updates, you can usually skip `onDowngrade()`.
 
 ### Employing your Helper
+- To use your SQLiteOpenHelper class, `create and hold onto an instance of it`.
+- Then, when you need a **`SQLiteDatabase object`** to do queries or data modification, ask your SQLiteOpenHelper to **`getReadableDatabase()`** or **`getWritableDatabase()`**, depending on whether or not you will be changing its contents.\
+&nbsp;
+##### ConstanstaFragment [onViewCreated() method]
+```java
+import android.database.Cursor;  
+import android.os.AsyncTask;  
+import android.os.Bundle;  
+import android.view.View;  
+  
+import androidx.fragment.app.ListFragment;  
+  
+import com.mariamaged.android.sqlite.DatabaseHelper;  
+  
+public class ConstantsFragment extends ListFragment {  
+    private DatabaseHelper db = null;  
+    private Cursor current = null;  
+    private AsyncTask task = null;  
+  
+    @Override  
+  public void onCreate(Bundle savedInstanceState) {  
+        super.onCreate(savedInstanceState);  
+  
+        setHasOptionsMenu(true);  
+        setRetainInstance(true);  
+    }
+```
+```java
+@Override  
+public void onViewCreated(View v, Bundle savedInstanceState) {  
+    super.onViewCreated(v, savedInstanceState);  
+  
+    db = new DatabaseHelper(getActivity());  
+}
+```
+- When you are done with database (e.g., your activity is being closed), simply call **`close()`** on your **`SQLiteOpenHelper`** to release your connection, as ConstantsFragment does (among other things) in **`onDestroy()`**:
+```java
+@Override  
+public void onDestroy() {  
+    super.onDestroy();  
+    
+    db.close();  
+}
+```
+
+### Where to Hold a Helper
+- For `trivial appas`, like the one profiled in this chapter, holding a **`SQLiteOpenHelper`** in a `data member` of `your one-and-only activity` is fine.\
+&nsbp;
+- If you, however, you have multiple components - such as `multiple activities`- all needing to use the database, you are much better served having a ***`singleton instance`*** of your **`SQLiteOpenHelper`**, compared to having each activity have its own instance.
 
     
