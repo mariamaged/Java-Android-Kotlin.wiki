@@ -307,5 +307,73 @@ int inventory = result.getInt(2);
 }
 result.close();
 ```
+### Introducing CursorAdapter
+- Another way to use a cursor is to wrap it in a CursorAdapter.
+> Just as **`ArrayAdapter`** adapts arrays, **`CursorAdapter`** adapts cursor objects, making their data available to an `AdapterView` like `ListView`.
+
+- The easiest way to set one of these up is to use **SimpleCursorAdapter**, which extends **CursorAdapter** and provides some boilerplate logic for taking values of columns and putting them into row **`View`** objects for a **`ListView`**.
+
+```java
+@Override
+
+public void onViewCreated(View view, Bundle savedInstanceState) {
+
+super.onViewCreated(view, savedInstanceState);
+
+SimpleCursorAdapter adapter=
+new SimpleCursorAdapter(
+getActivity(), R.layout.row, current, new String[] 
+{
+DatabaseHelper.TITLE,
+DatabaseHelper.VALUE 
+},
+new int[]
+{
+R.id.title,
+R.id.value
+},
+0);
+
+setListAdapter(adapter);
+
+if (current==null) {
+db = new DatabaseHelper(getActivity());
+task = new LoadCursorTask().execute();
+}
+}
+```
+
+#### R.layout.row
+![enter image description here](https://lh3.googleusercontent.com/VFXuqo0AyqyRL2XHt7x19srtPi_HFNJuVao207_KSwExoC36QyJQyYbsboxXsVvvWP41ZWBlzyaH)\
+&nbsp;
+ - Here, we are telling **`SimpleCursorAdapter`** to take rows out of a **`Cursor`** named **`current`**, turning each into an `inflated` Row.layout.row ViewGroup.
+ - In this case, a `RelativeLayout` holding a pair of TextView widgets.\
+ &nbsp;
+  - For each row in the Cursor, the columns named **`title`** and **`value`** (represented by **TITLE** and **VALUE** constants on the database helper) are to be poured into their respective TextView widgets (**`R.id.title`** and **`R.id.value`**).
+
+> Note, though, that if you are going to use CursorAdapter or its subclasses (like SimpleCursorAdapter), your result set of your query *must* contain and `integer` column named `_id` that is unique for the result set.
+ 
+ >  Notice that this requirement is on the result set in the `Cursor`, so if you have a suitable column in a table that is not named _id, you can rename it in your query (e.g., SELECT key AS _id).
+
+> However, if you want, you can use the `built-in ROWID`.
+ - This **"id"** value is then supplied to methods like **onListItemClick()**, to identify what item the user clicked upon in the AdapterView.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/kvsdPaNx0Id2V74Ec0DUM53iV4e4Vr7yQDNI09f56dNrtgK83vK8q1KjLHdCnTlaS9a1UEnfCI95)\
+&nbsp;
+ - Also, note that you cannot close the Cursor used by a CursorAdapter until you `no longer need the CursorAdapter`.
+ - That is why we do not close the Cursor until `onDestroy()` of the fragment.
+
+```java
+@Override  
+public void onDestroy() {  
+    if(task!=null) task.cancel(false);  
+  
+    ((CursorAdapter)getListAdapter()).getCursor().close();  
+    db.close();  
+      
+    super.onDestroy();  
+}
+``` 
 
     
