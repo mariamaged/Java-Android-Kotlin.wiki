@@ -1,0 +1,153 @@
+# Android - SQLite Database
+## Introducing SQLite 
+> **SQLite** is a very popular embedded database, as it combines a clean SQL interface with a very `small memory footprint` and `decent speed`.
+
+> Moreover, it is a `public domain`, so everyone can use it.
+
+> Lots of firms (Adobe, Apple, Google, Symbian) and open source projects (Mozilla, PHP, Python) all ship products with SQLite.
+
+- For Android, SQLite is "baked into" into the Android runtime, so every Android application can create SQLite databases.
+- Since SQLite uses a SQL interface, it is fairly straightforward to use for people with experience in other SQL-based databases.
+- However, its native API is not **`JDBC`**, and **`JDBC`** might be `too much overhead for a memory-limited device like a phone, anyway`.
+
+
+## Thinking about Schemas
+- SQLite is a `typical relational database`, containing tables (themselves consisting of rows and columns), indexes and so on.
+- Your application will need its own `set of tables` and so forth for holding whatever data you wish to hold.
+- This structure is generally referred to as a **"schema"**.\
+&nbsp;
+ - It is likely that your schema will need to change over time.
+ - You might add new tables or columns in support of new features.
+ - Or, you might significantly reorganize your data structure and wind up dropping some tables while moving the data into new ones.\
+ &nbsp;
+ - Android has facilities to assist with handling changing database schemes, mostly centered around the **`SQLiteOpenHelper`** class.
+
+
+### Start With a Helper
+ - **SQLiteOpenHelper** is designed to consolidate your code related to two very common problems:
+    1. What happens the very first time when your app is run on a device after it is installed? 
+       - At this point, we do not know yet have a database, and so you will need to create your tables, indexes, starter data, and so on.
+    2. What happens the very first time when an upgraded version of your app is run on a device, where the upgraded version is expecting a newer database schema?
+        - Your database will still be on the old schema for the older version of the app.
+        - You will need to have a chance to alter the database schema to match the needs of the rest of your app.\
+ &nbsp;
+  - You will need to create a custom `subclass` of **`SQLiteOpenHelper`**, implementing three methods at minimum:
+***
+    1. The constructor
+
+ -  Chaining upward to the SQLOpenHelper constructor.
+ - This takes the:
+   - (1) `Context` (e.g., an Activity).
+   - (2) `The name of the database`.
+   - (3) `An optional cursor factory` (typically, just pass **`null`**).
+   - (4) `An integer` representing the `version` of the database schema you are using (typically start at 1 and increment from there).
+```java
+package com.mariamaged.android.sqlite;  
+  
+import android.content.ContentValues;  
+import android.content.Context;  
+import android.database.sqlite.SQLiteDatabase;  
+import android.database.sqlite.SQLiteOpenHelper;  
+import android.hardware.SensorManager;  
+  
+public class DatabaseHelper extends SQLiteOpenHelper {  
+    private static final String DATABASE_NAME = "constants.db";  
+    private static final int SCHEMA = 1;  
+    static final String TITLE = "title";  
+    static final String VALUE = "value";  
+    static final String TABLE = "constants";  
+  
+    public DatabaseHelper(Context context) {  
+        super(context, DATABASE_NAME, null, SCHEMA);  
+    }
+```
+***
+
+
+    2. onCreate()
+
+ - Called when there is no database and your app needs one.
+ - Which passes you a `SQLiteDatabase` object, pointing at a newly created database, that you use to populate with tables and initial data, as appropriate.
+```java
+@Override  
+public void onCreate(SQLiteDatabase db) {  
+    db.execSQL("CREATE TABLE " + TABLE + " (title TEXT, value REAL)");  
+  
+    ContentValues cv = new ContentValues();  
+  
+    cv.put(TITLE, "Gravity, DEATH Star I");  
+    cv.put(VALUE, SensorManager.GRAVITY_DEATH_STAR_I);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, MARS");  
+    cv.put(VALUE, SensorManager.GRAVITY_MARS);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Mercury");  
+    cv.put(VALUE, SensorManager.GRAVITY_MERCURY);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Moon");  
+    cv.put(VALUE, SensorManager.GRAVITY_NEPTUNE);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Neptune");  
+    cv.put(VALUE, SensorManager.GRAVITY_NEPTUNE);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Pluto");  
+    cv.put(VALUE, SensorManager.GRAVITY_PLUTO);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Saturn");  
+    cv.put(VALUE, SensorManager.GRAVITY_SATURN);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Sun");  
+    cv.put(VALUE, SensorManager.GRAVITY_SUN);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, The Island");  
+    cv.put(VALUE, SensorManager.GRAVITY_THE_ISLAND);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Uranus");  
+    cv.put(VALUE, SensorManager.GRAVITY_URANUS);  
+    db.insert(TABLE, TITLE, cv);  
+  
+    cv.put(TITLE, "Gravity, Venus");  
+    cv.put(VALUE, SensorManager.GRAVITY_VENUS);  
+    db.insert(TABLE, TITLE, cv);  
+  
+}
+```
+
+***
+
+    3. onUpgrade()
+
+ - Called when the schema version you are seeking does not match the schema version of the database.
+ - Which passes you a `SQLiteDatabase` object and the `old` and `new` version numbers, so you can figure out how best to convert the database from the old schema to the new one.
+ - We are passed the old and new schema versions, so we know `what needs to be upgraded`.
+ - Bear in mind that users do not necessarily have to take on each of your application updates, and so you might find that a user skipped a schema version:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/kN22THlrzrA0Z0z7cXwMs6CdAy9rvNDEPUuVODR7BH5WJzqUUSKHPTsUv5_4ntIwjHuI8xOd3UUA)
+
+***
+
+    4. onOpen() [Optional]
+
+- To get control when somebody opens this database.
+- Usually, this is not required.
+
+***
+
+    5. onDowngrade() [Optional]
+- `Android 3.0` introduced onDowngrade(), which will be called if the code requests an older schema than what is in the database presently.
+- This is the converse of `onUpgrade()`.
+- If your version numbers differ, one of the two methods will be invoked.
+- Since normally you are moving forward with updates, you can usually skip `onDowngrade()`.
+
+### Employing your Helper
+
+    
