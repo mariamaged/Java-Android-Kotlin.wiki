@@ -131,6 +131,7 @@ public void onCreate(SQLiteDatabase db) {
  - We are passed the old and new schema versions, so we know `what needs to be upgraded`.
  - Bear in mind that users do not necessarily have to take on each of your application updates, and so you might find that a user skipped a schema version:\
 &nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/kN22THlrzrA0Z0z7cXwMs6CdAy9rvNDEPUuVODR7BH5WJzqUUSKHPTsUv5_4ntIwjHuI8xOd3UUA)
 
 ***
@@ -196,7 +197,7 @@ public void onDestroy() {
 
 ### Where to Hold a Helper
 - For `trivial appas`, like the one profiled in this chapter, holding a **`SQLiteOpenHelper`** in a `data member` of `your one-and-only activity` is fine.\
-&nsbp;
+&nbsp;
 - If you, however, you have multiple components - such as `multiple activities`- all needing to use the database, you are much better served having a ***`singleton instance`*** of your **`SQLiteOpenHelper`**, compared to having each activity have its own instance.
 
     
