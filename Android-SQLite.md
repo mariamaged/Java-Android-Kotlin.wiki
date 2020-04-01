@@ -244,7 +244,9 @@ with db as a `static data member`, shared by `multiple activities` or `other com
 - These both build a **SQL SELECT** statement from its component parts.
 - These are more cumbersome to use, particularly with complex SELECT statements.
 - Mostly, they would be used in cases where, for one reason or another, you do no know the `precise query` at **`compile time`** and find it easier to use these facilities to construct the query from parts at **`runtime`**.
-***
+
+### Getting Data Asynchronously
+
 ```java
 private abstract class BaseTask<T> extends AsyncTask<T, Void, Cursor> {  
     @Override  
@@ -283,12 +285,29 @@ private class InsertTask extends BaseTask<ContentValues> {
     }  
 }
 ```
-***
+> Ideally, queries are done on a background thread, as they may take some time.
+
+> One approach for doing that is to use an **AsyncTask**.\
+
+- query() return the Cursor.
+- The query is not actually executed until we do something that needs the results set.
+- This also holds true for rawQuery().
+- Which is why we need to make sure to "touch" the Cursor while we are on the background thread.\
+&nbsp;
+- `onPostExecute()` then uses `changeCursor()` to replace the Cursor in the SimpleCursorAdapter with the results.
+- This way the UI will not be `frozen` while the `query is being executed`.
+- Yet, we only update the UI from the `main application thread`.\
+&nbsp;
+- Notice that the first time we try using the **`SQLiteOpenHelper`** is in our `background thread`.
+- **`SQLiteOpenHelper`** will not try creating our database (e.g., for a new app install) until we call `getReadableDatabase()` or `getWritableDatabase()`.
+- Hence, `onCreate()` or `onUpdate()` will end up will wind up being called on the background thread as well, meaning that the time spent creating or updating the database also does not freeze the UI.\
+&nbsp;
+- Also, note that in **`onDestroy()`**, we call **`cancel()`** on the AsyncTask if it is not **null**.
+- If the task is still running, calling **`cancel()`** will prevent **`onPostExecute()`** from being invoked, and we will not have to worry about updating our UI after the fragment has been destroyed.
 ### What Is a Cursor?
-- All three of these give you a **Cursor** when you are done.
-- In Android, a **Cursor** represents the `entire result set of the query`- all the rows and all the columns that the query returned.
+- **Cursor** represents the `entire result set of the query`- all the rows and all the columns that the query returned.
 > If the cursor result is over `1 MB`, it actually only holds a "window" on the data.
-- As a **`close()`** the **`Cursor`** when you are done with it, to free up the heap space it consumes and make that memory available to the rest of your application.
+- As a **`close()`** the **Cursor** when you are done with it, to free up the heap space it consumes and make that memory available to the rest of your application.
 
 ### Using the Cursor Manually
 1. Find out how many rows are in the result set via **`getCount()`**.
@@ -374,6 +393,4 @@ public void onDestroy() {
       
     super.onDestroy();  
 }
-``` 
-
-    
+```
