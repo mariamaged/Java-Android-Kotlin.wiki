@@ -199,5 +199,113 @@ public void onDestroy() {
 - For `trivial appas`, like the one profiled in this chapter, holding a **`SQLiteOpenHelper`** in a `data member` of `your one-and-only activity` is fine.\
 &nbsp;
 - If you, however, you have multiple components - such as `multiple activities`- all needing to use the database, you are much better served having a ***`singleton instance`*** of your **`SQLiteOpenHelper`**, compared to having each activity have its own instance.
+   - The reason is **threading**.\
+&nbsp;
+- You really should do your database I/O on **`background threads`**.
+- Opening a database is cheap.
+- But working with it (queries, inserts, etc.) is not.
+- The **`SQLiteDatabase`** object managed by the SQLiteOpenHelper is **`thread safe`**.
+- So long as all threads are using the same instance.\
+&nbsp;
+> For singleton objects that depend on a Context like SQliteOpenHelper, rather than create the object using a garden-variety `Context` like an `Activity` subclass, you really should create it with an instance of a `Context`, in the form of an `Application` subclass, created in your process moments after it is started.
+- You can retrieve this singleton by calling **`getApplicationContext()`** on any other **`Context`**.
+***
+
+    Advantage of using application subclass instance.
+
+> Memory leaks.
+ - If you put a **`SQLiteOpenHelper`**, and use, say, an *Activity* to create it, then the *Activity* might not be able to be `garbage-collected`, because the **`SQLiteOpenHelper`** keeps a strong reference to it.
+ - Since **`Application`** is itself a singleton (and, hence, pre-leaked, so to speak), the risks of memory leak diminish significantly.\
+ &nbsp;
+  - So, instead of:
+```java
+db = new DatabaseHelper(getActivity());
+```
+in a `fragment`, as a `data member`, you might have:
+
+```java
+db = new DatabaseHelper(getActivity().getApplicationContext());
+```
+with db as a `static data member`, shared by `multiple activities` or `other components`.
+
+### Getting Data Out
+#### Your Query Options
+- In most cases, your simplest option for executing a query is to call **`rawQuery()`** on **`SQLiteDatabase`**.
+- This takes two parameters:
+   1. A SQL SELECT statement.
+      - Optionally with ? characters in the WHERE clause.
+      - Or ORDER BY.
+      - Or similar clauses.
+      - Representing parameters to be bound at runtime.
+  2. An option `String array` of parameters to be used to replace the ? characters in the query.
+- If you do not use the ? position parameters syntax in your query, you are welcome to pass **`null`** as the second parameter to `rawQuery()`.\
+&nbsp;
+- There are two other query options- **`query()`** and **`SQLiteQueryBuilder`**.
+- These both build a **SQL SELECT** statement from its component parts.
+- These are more cumbersome to use, particularly with complex SELECT statements.
+- Mostly, they would be used in cases where, for one reason or another, you do no know the `precise query` at **`compile time`** and find it easier to use these facilities to construct the query from parts at **`runtime`**.
+***
+```java
+private abstract class BaseTask<T> extends AsyncTask<T, Void, Cursor> {  
+    @Override  
+  public void onPostExecute(Cursor result) {  
+        ((CursorAdapter)getListAdapter()).changeCursor(result);  
+        current = result;  
+        task = null;  
+    }  
+  
+    Cursor doQuery() {  
+        Cursor result = db  
+                .getReadableDatabase()  
+                .query(DatabaseHelper.TABLE,  
+               new String[]{"ROWID AS _id", DatabaseHelper.TITLE, DatabaseHelper.VALUE}  
+               ,null,null,null,null, DatabaseHelper.TITLE);  
+        result.getCount();  
+  
+        return result;  
+    }  
+}  
+  
+private class LoadCursorTask extends BaseTask<Void> {  
+    @Override  
+  protected Cursor doInBackground(Void... params) {  
+        return(doQuery());  
+    }  
+}  
+  
+private class InsertTask extends BaseTask<ContentValues> {  
+    @Override  
+  protected Cursor doInBackground(ContentValues... values) {  
+        db.getWritableDatabase()
+        .insert(DatabaseHelper.TABLE, DatabaseHelper.TITLE, values[0]);  
+  
+        return(doQuery());  
+    }  
+}
+```
+***
+### What Is a Cursor?
+- All three of these give you a **Cursor** when you are done.
+- In Android, a **Cursor** represents the `entire result set of the query`- all the rows and all the columns that the query returned.
+> If the cursor result is over `1 MB`, it actually only holds a "window" on the data.
+- As a **`close()`** the **`Cursor`** when you are done with it, to free up the heap space it consumes and make that memory available to the rest of your application.
+
+### Using the Cursor Manually
+1. Find out how many rows are in the result set via **`getCount()`**.
+2. Iterate over the rows via **`moveToFirst()`**, **`moveToNext()`**, and **`isAfterLast()`**.
+3. Find out the names of the columns via **`getColumnNames()`**, convert these column numbers via **`getColumnIndex()`**, and get values for the current row for a given column via methods like **`getString()`**, **`getInt()`**.
+```java
+Cursor result = db.rawQuery("SELECT _id, name, inventory FROM widgets", null);
+
+while(result.moveToNext()) {
+int id = result.getInt(0);
+String name = result.getString(1);
+int inventory = result.getInt(2);
+
+
+// do something useful with this.
+}
+result.close();
+```
 
     
