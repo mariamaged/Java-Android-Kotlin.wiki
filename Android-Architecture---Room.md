@@ -134,7 +134,7 @@ interface TripStore {
   @Query("Select * FROM trips ORDER BY title")  
   List<Trip> selectAll();  
   
-  @Query("SELECT * from trips WHERE id =: id")  
+  @Query("SELECT * FROM trips WHERE id =: id")  
   Trip findById(String id);  
   
   @Insert  
@@ -148,3 +148,5 @@ interface TripStore {
   
 }
 ```
+- Instead of using **?** as placeholders for arguments, as we would in traditional SQLite, you use **:** prefixed method parameter names.
+- So, in **`findById()`**, we have a **`String`** parameter named **`id`**, so we can use :id in the SQL statement wherever we might have used ? to indicate the `value to bind`.
