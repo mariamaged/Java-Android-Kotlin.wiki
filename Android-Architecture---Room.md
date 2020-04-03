@@ -34,4 +34,117 @@
 ### Room Requirements
 > To use the Room, you need two dependencies in your module's `build.gradle`.
    1. The **`runtime library version`**, using the standard **`implementation`** directive.
-   2. An annotation processor, using the **`annotationProcessor`
+   2. An annotation processor, using the **`annotationProcessor`** derivative.
+
+> Note that Room has a **minSdkVersion** requirement of **API level 15** or higher.
+- If you attempt to build with a lower minSdkVersion, you will get a `build error`.
+- If you try to override Room's minSkdVersion using `manifest merger elements`, while the project will build, expect Room to crash horribly.
+
+### Room Furnishings
+> Roughly speaking, your use of Room is divided into three sets of classes:
+1. **`Entites`**: which are POJOs that model the data you are transferring into and out of the database.
+2. **`DAO (The data access object)`**: that provide the description of the Java API that you want for working with certain entities.
+3. **`The database`**, which ties together all of the entities and DAOs for a single SQLite database.\
+&nbsp;
+- **`DAO`** is roughly analogous to your *`Retrofit interface`* on which you declare your *`Web service API`*.
+- Your entities are the POJOs that you are expecting Gson (or whatever) to create based on the Web service response.
+
+### Entities
+> In many ORM systems, the entity (or that system's equivalent) is a POJO that you happen to want to store in the database.
+- It usually represents some part of your **`overall domain model`**, so a payroll system might have entities representing `departments`, `employees`, and `paychecks`.\
+&nbsp;
+- With Room, a better description of entities is that they are POJOs representing:
+   - The data that you want to store in the database.
+   - A typical unit of result set that you are trying to retrieve from the database.\
+ &nbsp;
+- Tactically, an entity is a Java class marked with the **@Entity** annotation.
+- For example, here is a Trip class the serves as a Room entity:
+```java
+package com.mariamaged.android.room.room1;  
+  
+import androidx.annotation.NonNull;  
+import androidx.room.Entity;  
+import androidx.room.Ignore;  
+import androidx.room.PrimaryKey;  
+  
+import java.util.UUID;  
+  
+@Entity(tableName = "trips")  
+class Trip {  
+  
+@PrimaryKey  
+@NonNull  
+	public final String id;  
+    public final String title;  
+    final int duration;  
+  
+@Ignore  
+  Trip(String title, int duration) {  
+        this(UUID.randomUUID().toString(), title, duration);  
+    }  
+  
+  Trip(@NonNull String id, String title, int duration) {  
+        this.id = id;  
+        this.title = title;  
+        this.duration = duration;  
+    }  
+  
+@Override  
+  public String toString() {  
+        return(title);  
+    }  
+}
+```
+- There is no superclass required for entities, and the expectation is that often they will be simple POJOs.\
+&nbsp;
+ - Sometimes, your fields will be marked with annotations describing their roles.
+ - In this example, the **id field** has the **@PrimaryKey** annotation, telling Room that this is the unique helper for this entity.
+ - Room will use that to know how to update and delete Trip objects by their primary key values.
+ - Room also requires that any **@PrimaryKey** field of an `object type` - like String- be annotated with **@NonNull**, as primary keys in SQLite cannot be null.\
+&nbsp;
+ - Similarly, sometimes your methods will be marked with annotations.
+ - In this case, Trip has two constructors:
+    - One that generates the id from **`UUID`**.
+    - One that takes the id as a constructor parameter.
+- Room needs to know which constructors are eligible for its use; you mark the `other constructors` with the **@Ignore** annotation.\
+&nbsp;
+- For Room to work with a field, `it needs to be public or have JavaBean-style getter and setter methods`, so Room can access them.
+- If the fields are **final**, as they are on Trip, Room will try to find a **`constructor`** to use to populate the fields, as **final** fields will lack the setters.
+
+### DAO
+> The API into the data.
+
+> Dao that provides methods for the database operations that you need: `queries`, `inserts`, `updates`, `deletes`, or whatever.
+- In Room, the DAO is identified by the **@Dao** annotation, applied to either an:
+   - Abstract class.
+   - Interface.
+- The `actual concrete implementation` will be code-generated for you by the `Room annotation processor`.\
+&nbsp;
+> The primary role of the **@Dao-annotated abstract class or interface** is to have one or more methods, with `their own Room annotations`, identifying what you want to do with the database and your entities.
+```java
+import androidx.room.Delete;  
+import androidx.room.Insert;  
+import androidx.room.Query;  
+import androidx.room.Update;  
+  
+import java.util.List;  
+  
+@Dao  
+interface TripStore {  
+  @Query("Select * FROM trips ORDER BY title")  
+  List<Trip> selectAll();  
+  
+  @Query("SELECT * from trips WHERE id =: id")  
+  Trip findById(String id);  
+  
+  @Insert  
+  void insert(Trip... trips);  
+  
+  @Update  
+  void update(Trip... trips);  
+  
+  @Delete  
+  void delete(Trip... trips);  
+  
+}
+```
