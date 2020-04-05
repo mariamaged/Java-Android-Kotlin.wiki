@@ -149,4 +149,89 @@ interface TripStore {
 }
 ```
 - Instead of using **?** as placeholders for arguments, as we would in traditional SQLite, you use **:** prefixed method parameter names.
-- So, in **`findById()`**, we have a **`String`** parameter named **`id`**, so we can use :id in the SQL statement wherever we might have used ? to indicate the `value to bind`.
+- So, in **`findById()`**, we have a **`String`** parameter named **`id`**, so we can use :id in the SQL statement wherever we might have used ? to indicate the `value to bind in`.\
+&nbsp;
+- The remaining three methods use the **@Insert**, **@Update**, **@Delete** annotations, mapped to methods of the same name.
+- Here, the methods take a **`varags`** of **Trip**, meaning that we can `insert`, `update`, or `delete` as many Trip objects as we want 
+   - (Passing in zero Trip object works, though that would be rather odd).
+
+
+### Database
+> In addition to entities and DAOs, you will have at least one **@Database-annotated** `abstract class`, `extending a RoomDatabase`.
+ - This class knits together the database file, the entities, the DAOs.
+
+```java
+package com.mariamaged.android.room.room1;  
+  
+import android.content.Context;  
+  
+import androidx.room.Database;  
+import androidx.room.Room;  
+import androidx.room.RoomDatabase;  
+  
+@Database(entities={Trip.class}, version = 1)  
+abstract class TripDatabase extends RoomDatabase {  
+        abstract TripStore tripStore();  
+  
+        private static final String DB_NAME ="trips.db";  
+        private static volatile TripDatabase INSTANCE = null;  
+  
+        synchronized static TripDatabase get(Context ctxt) {  
+            if(INSTANCE == null) INSTANCE = create(ctxt, false);  
+            return INSTANCE;  
+        }  
+  
+        static TripDatabase create(Context ctxt, boolean memoryOnly) {  
+            RoomDatabase.Builder<TripDatabase> b;  
+  
+            if(memoryOnly) b = Room.inMemoryDatabaseBuilder(ctxt.getApplicationContext(), TripDatabase.class);  
+            else b=  Room.databaseBuilder(ctxt.getApplicationContext(), TripDatabase.class, DB_NAME);  
+  
+            return b.build();  
+        }  
+}
+```
+### Step 1 [Requirement 1]
+
+1. The **@Database annotation** configures the code generation process, including:
+   - Identifying `all of the entity classes` that you care about in the **`entities`** collection.
+   - Identifying the **`schema version`** of the database.
+```java
+@Database(entites = {Trip.class}, version = 1)
+abstract class TripDatabase extends RoomDatabase {
+}
+```
+
+### Step 2 [Requirement 2]
+2. You also need **abstract methods** for **each DAO** class that return `an instance of that class`.
+   - In this app, we have but one DAO (TripStore), so we have an abstract method to return an instance of TripStore.
+```java
+abstract TripStore tripStore();
+```  
+### Step 3 [Logic ]
+> In this example, the database is a `singleton`.
+
+- TripDatabase has a **static getter** method, cunningly named **get()**, that creates our singleton.
+- **get()**, in turn, calls a **create** method that is responsible for creating our TripDatabase.
+- To create a TripDatabase, we use a RoomDatabase.builder, which we get by calling one of the two methods on the Room class:
+   - **`databaseBuilder()`** is what you will normally use.
+   - **`inMemoryDatabaseBuilder()`** does what the method name suggests: 
+      - `It creates an in-memory SQLite database, useful for instrumentation tests where you do not necessarily need to persist the data for a user`.
+```java
+static TripDatabase create(Context ctxt, boolean memoryOnly) {
+	RoomDatabase.Builder<TripDatabase> b;
+
+	if(memoryOnly)
+		b = Room.inMemoryDatabaseBuilder(ctxt.getApplicationContext(), TripDatabase.class);
+	else
+		b = Room.databaseBuilder(ctxt.getApplicationContext(), 
+		TripDatabase.class, DB_NAME);
+	return b.build();	
+}
+```
+
+### Step 4 [Using the class]
+- The result is that when we call **get()**, we get a `singleton -lazy initialized TripDatabase`.
+- From there, we can:
+   - Call **`tripStore()`** on the **TripDatabase** top retrieve the **TripStore** DAO.
+   - Call methods on the TripStore to query, insert, update, or delete Trip objects.
