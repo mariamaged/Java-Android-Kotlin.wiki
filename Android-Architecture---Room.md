@@ -473,3 +473,307 @@ versionCode INTEGER NOT NULL,
 PRIMARY KEY(id, versionCode)
 );
 ```
+
+### Adding Indexes
+> Your primary key is indexed automatically by SQLite.
+
+- However, you may wish to set up other indexes for other columns or collection of columns, to speed up queries.
+- To do that, use the **`indices`** property on **@Entity**.
+- This property takes a list of **@Index** annotations, each of which declares an index.
+***
+    Example
+- A Customer entity might have an address, which might contain a **`postalCode`**.
+- You might be querying directly on a **`postalCode`** as part of a **`search form`**, and so having an index on that would be useful.
+
+```java
+@Entity(indices = {@Index("postalCode")})  
+class Customer {  
+    @PrimaryKey  
+  public final String id;  
+  
+    public final String postalCode;  
+    public final String displayName;  
+  
+    Customer(String id, String postalCode, String displayName) {  
+        this.id = id;  
+        this.postalCode = postalCode;  
+        this.displayName = displayName;  
+    }  
+}
+```
+
+##### *Result SQL Index Statement*
+```sql
+CREATE INDEX index_Customer_postalCode ON Customer(postalCode)
+```
+
+- If you have a **`composite index`**, consisting of one or more fields, **@Index** takes a `comma-delimited` list of column names and will generate the composite index.
+- If the index should enforce uniqueness - only one entity can have the indexed value- add the **`unique=true`** to the **@Index**.
+```java
+@Entity(indices = {@Index(value = "postalCode", unique = true)})  
+class Customer {  
+    @PrimaryKey  
+  public final String id;  
+  
+    public final String postalCode;  
+    public final String displayName;  
+  
+    Customer(String id, String postalCode, String displayName) {  
+        this.id = id;  
+        this.postalCode = postalCode;  
+        this.displayName = displayName;  
+    }  
+}
+```
+
+##### *Resulting SQL Index Statement*
+```sql
+CREATE UNIQUE INDEX index_Customer_postalCode ON Customer(postalCode)
+```
+
+### Ignoring Fields
+> If there are fields in the entity class that `should not be persisted`, annotate them with **@Ignore**.
+
+```java
+@Entity(primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+  @NonNull  
+  public final String id;  
+  public final int versionCode;  
+  
+  @Ignore  
+  private String something;  
+  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+- **The annotation is required**.
+- For example, this does not work:
+```java
+@Entity(primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+   @NonNull  
+  public final String id;  
+  public final int versionCode;  
+  
+
+  private String something;  
+  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+> You might think that since the field is private has no setter, that Room would ignore it completely.
+- Room, instead, generates a **build error**, as it cannot tell if you want to ignore that field, or if you simply forgot to add it properly.
+- With Room, **transient** fields are ignored automatically by default, so in the following code snippet, **`something`** will be ignored.
+
+```java
+@Entity(primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+  @NonNull  
+  public final String id;  
+  public final int versionCode;  
+    
+  public transient String something;  
+  
+  VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+
+- Note that you can also **@Ignore** constructors.
+  - This may be required to `clear up Room build errors`, if the code generator `cannot determine what constructor to use`.
+
+```java
+@Entity(primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+    @NonNull  
+  public final String id;  
+    public final int versionCode;  
+  
+    @Ignore  
+  private String something;  
+  
+    @Ignore  
+  VersionedThingy() {  
+        this(UUID.randomUUID().toString(), 1);  
+    }  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+### NOT NULL Fields
+- **Primitive field** get converted into **NOT NULL**.
+- **Object fields** allow **null values**.\
+&nbsp;
+- If you want an object field to be **`NOT NULL`**, apply the **@NoNull** annotation.
+
+```java
+@Entity(indices = {@Index(value = "postalCode", unique = true)})  
+class Customer {  
+    @PrimaryKey  
+ @NonNull  public final String id;  
+  
+    @NonNull  
+  public final String postalCode;  
+    public final String displayName;  
+  
+    Customer(String id, String postalCode, String displayName) {  
+        this.id = id;  
+        this.postalCode = postalCode;  
+        this.displayName = displayName;  
+    }  
+}
+```
+
+### Custom Table and Column Names
+> **`By default`**, Room will generate names for your `tables` and `columns` based off of the entity `class names` and `field names`. 
+
+- You may find that you need to control these names.
+   - Particularly if you are trying to match an existing database schema
+   -  (e.g. you are migrating an existing Android app to use Room instead of SQLite directly).
+- And for table names in particular, setting your name can simplify some of the SQL that you have to write for **@Query-annotated** methods.
+***
+
+    1. To control the table name, use the tableName property on the @Entity attribute,
+     and give it a valid SQLite table name.
+
+```java
+@Entity(tableName = "thingy", primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+    @NonNull  
+  public final String id;  
+    public final int versionCode;  
+  
+    @Ignore  
+  private String something;  
+  
+    @Ignore  
+  VersionedThingy() {  
+        this(UUID.randomUUID().toString(), 1);  
+    }  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+
+    2. To rename a column, add the @ColumnInfo
+```java
+Entity(tableName = "thingy", primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+    @NonNull  
+  public final String id;  
+  
+    @ColumnInfo(name = "version_code")  
+    public final int versionCode;  
+  
+    @Ignore  
+  private String something;  
+  
+    @Ignore  
+  VersionedThingy() {  
+        this(UUID.randomUUID().toString(), 1);  
+    }  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+- This fails.
+- The values in the **primaryKeys** property are the *`column names`*, not the field names.
+- Since we renamed the column, we need to update **primaryKeys** to match.
+```java
+@Entity(tableName = "thingy", primaryKeys ={"id", "version_code"})  
+class VersionedThingy {  
+    @NonNull  
+  public final String id;  
+  
+    @ColumnInfo(name = "version_code")  
+    public final int versionCode;  
+  
+    @Ignore  
+  private String something;  
+  
+    @Ignore  
+  VersionedThingy() {  
+        this(UUID.randomUUID().toString(), 1);  
+    }  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+- Also note that adding **@ColumnInfo** to a **`transiernt`** field means that this field will be included when creating the table structure.
+- By default, transient fields are ignored, but adding **@ColumnInfo** indicates that you want that default behavior to be overriden.
+
+### Other @ColumnInfo Options
+#### Indexing
+- You can add an **index** property to indicate that you want to index the column, as an alternative to listing the column in the **indices property** of the **@Entity** annotation.
+
+##### *To be replaced*
+```java
+@Entity(indices = {@Index("postalCode")})  
+class Customer {  
+    @PrimaryKey  
+ @NonNull  public final String id;  
+      
+    public final String postalCode;  
+    public final String displayName;  
+  
+    Customer(String id, String postalCode, String displayName) {  
+        this.id = id;  
+        this.postalCode = postalCode;  
+        this.displayName = displayName;  
+    }  
+}
+```
+
+##### *Replacement*
+```java
+@Entity  
+class Customer {  
+    @PrimaryKey  
+ @NonNull  public final String id;  
+  
+    @ColumnInfo(index = true)  
+    public final String postalCode;  
+    public final String displayName;  
+  
+    Customer(String id, String postalCode, String displayName) {  
+        this.id = id;  
+        this.postalCode = postalCode;  
+        this.displayName = displayName;  
+    }  
+}
+```
+
+#### Collation
+- You can specify a **collate** property to indicate the **`collation sequence`** to apply to this column.
+- **Collection sequence:** is a fancy way of saying "comparison function for comparing two string".
+
+> There are four options.
+1. **BINARY** and **UNDEFINED**, which are equivalent, the default value, and indicate that case is sensitive.
+2. **NOCASE**, which indicates that case is not sensitive (more accurately, that the 26 English letters are converted to uppercase).
+3. **RTRIM**, which indicates that trailing spaces should be ignored on a case-sensitive collation.
+
+- There is no **full UTF** equivalent of NOCASE in SQLite.
+
+#### Type Affinity
+- Normally, Room will determine the `type on the column` in **`SQLite`** based on the `type of the field`. 
+   - (e.g., int or Integer turn into INTEGER columns).
+- If, for some reason, you wish to override this behavior, you can use the **typeAffinity** property on **ColumnInfo** to specify other type to use.
+
+
