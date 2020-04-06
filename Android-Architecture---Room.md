@@ -381,3 +381,95 @@ public interface TripStore {
 &nbsp;
 - Room DAOs are designed to be mocked, using a mocking library like **Mockito**.
     - So that you can write **`units tests`** (tests that run on your development machine) in addition to - or perhaps instead of - **`instrumentation tests`**.
+
+
+### The DAO of Entities
+#### Configuring Entities
+> The only absolute requirement for a Room entity class is that it be
+>   -  (1) annotated with the **@Entity annotation** and 
+>   - (2) have a field identified as the primary key, typically by way of a **@PrimaryKey** annotation.
+
+> Anything above and beyond that is optimal.
+
+#### Primary Keys
+- If you have a single field that is the primary key for your entity, using the **@PrimaryKey** annotation is simple and helps you clearly identify that primary key at later point.
+
+#### Auto-Generated Primary Keys
+- In **`SQLite`**, if you have an **INTEGER** column identified by the **PRIMARY KEY** , you can have SQLite assign unique values for that column, by way of the **AUTOINCREMENT** keyword.
+- In **`Room`**, if you have an **int** column or **Integer** field that is your **@PrimaryKey**, you can optionally apply **AUTOINCREMENT** to the corresponding column by adding `autoGenerate=true` to the annotation:
+```java
+package com.mariamaged.android.room.room1;  
+  
+import androidx.annotation.NonNull;  
+import androidx.room.Entity;  
+import androidx.room.PrimaryKey;  
+  
+@Entity  
+public class Constant {  
+    @PrimaryKey(autoGenerate=true)  
+    @NonNull  
+  public int id;  
+    String title;  
+    double value;  
+  
+    @Override  
+  public String toString() {  
+        return title;  
+    }  
+}
+```
+> By default, autoGenerate is `false`.
+- Setting that property to `true` gives you AUTOINCREMENT in the generated CREATE TABLE statement.
+```sql
+CREATE TABLE IF NOT EXISTS Constants (
+id INTEGER PRIMARY KEY AUTOINCREMENT,
+title TEXT,
+value REAL NOT NULL
+);
+```
+- However, this starts to get complicated in the app.
+- You do not know your primary key `until you insert the entity into the database`.
+- That presents **`"trickle-down complications"`**.
+- For example, you cannot make the primary key **final**, as then you cannot create an instance of an entity that is not yet in the database.
+- While you can try to work around this (e..g, `default the id to -1`), then you have to keep checking to see whether you have a valid identifier.\
+&nbsp;
+- Also, notice that the **value** column has **NOT NUL** applied to it.
+> Room's rule is that:
+>  - Primitive fields (ints, doubles, etc.) will be NOT NULL.
+>  - Their object equivalents (Integer, Double, etc.) will allow null values.
+
+
+#### Composite Primary Key
+> In some cases, you will have a composite primary key, made up of two or more columns in the database.
+- This is particularly true if you are trying to design your entities around an existing database structure, one that used a composite primary key for one of its tables.
+
+1. If, logically, those are all `parts of a single object`, you could combine them into a `single field`.
+2. However, it may be that they should be `individual fields` in your entity, but they happen to combine to create the primary key.
+     - In that case, you can skip the **@PrimaryKey** annotation.
+     - And use the **primaryKeys property** of the **@Entity**.\
+  &nbsp;
+ - One scenario for this is data versioning, where we are tracking changes to data over time, the way a `version control system` tracks changes to `source code` and `other files` over time.
+ - One approach has all `versions` of the same entity in the same table, with a **`version code`** attached to the **`"natural" primary key`** to identify a specific version of that content.
+
+```java
+@Entity(primaryKeys ={"id", "versionCode"})  
+class VersionedThingy {  
+    @NonNull  
+  public final String id;  
+    public final int versionCode;  
+  
+    VersionedThingy(String id, int versionCode) {  
+        this.id = id;  
+        this.versionCode = versionCode;  
+    }  
+}
+```
+##### *Resulting SQL statement*
+```sql
+CREATE TABLE IF NOT EXISTS VersionedThings
+(
+id TEXT NOT NULL,
+versionCode INTEGER NOT NULL,
+PRIMARY KEY(id, versionCode)
+);
+```
