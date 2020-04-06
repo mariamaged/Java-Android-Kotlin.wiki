@@ -408,12 +408,12 @@ import androidx.room.PrimaryKey;
 public class Constant {  
     @PrimaryKey(autoGenerate=true)  
     @NonNull  
-  public int id;  
+    public int id;  
     String title;  
     double value;  
   
     @Override  
-  public String toString() {  
+    public String toString() {  
         return title;  
     }  
 }
@@ -455,7 +455,7 @@ value REAL NOT NULL
 @Entity(primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-  public final String id;  
+    public final String id;  
     public final int versionCode;  
   
     VersionedThingy(String id, int versionCode) {  
@@ -489,7 +489,7 @@ PRIMARY KEY(id, versionCode)
 @Entity(indices = {@Index("postalCode")})  
 class Customer {  
     @PrimaryKey  
-  public final String id;  
+    public final String id;  
   
     public final String postalCode;  
     public final String displayName;  
@@ -513,7 +513,7 @@ CREATE INDEX index_Customer_postalCode ON Customer(postalCode)
 @Entity(indices = {@Index(value = "postalCode", unique = true)})  
 class Customer {  
     @PrimaryKey  
-  public final String id;  
+    public final String id;  
   
     public final String postalCode;  
     public final String displayName;  
@@ -556,11 +556,11 @@ class VersionedThingy {
 @Entity(primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
    @NonNull  
-  public final String id;  
-  public final int versionCode;  
+   public final String id;  
+   public final int versionCode;  
   
 
-  private String something;  
+   private String something;  
   
     VersionedThingy(String id, int versionCode) {  
         this.id = id;  
@@ -595,14 +595,14 @@ class VersionedThingy {
 @Entity(primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-  public final String id;  
+    public final String id;  
     public final int versionCode;  
   
     @Ignore  
-  private String something;  
+    private String something;  
   
     @Ignore  
-  VersionedThingy() {  
+    VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
     VersionedThingy(String id, int versionCode) {  
@@ -621,10 +621,11 @@ class VersionedThingy {
 @Entity(indices = {@Index(value = "postalCode", unique = true)})  
 class Customer {  
     @PrimaryKey  
- @NonNull  public final String id;  
+    @NonNull  
+    public final String id;  
   
     @NonNull  
-  public final String postalCode;  
+    public final String postalCode;  
     public final String displayName;  
   
     Customer(String id, String postalCode, String displayName) {  
@@ -651,14 +652,14 @@ class Customer {
 @Entity(tableName = "thingy", primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-  public final String id;  
+    public final String id;  
     public final int versionCode;  
   
     @Ignore  
-  private String something;  
+    private String something;  
   
     @Ignore  
-  VersionedThingy() {  
+    VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
     VersionedThingy(String id, int versionCode) {  
@@ -673,16 +674,16 @@ class VersionedThingy {
 Entity(tableName = "thingy", primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-  public final String id;  
+    public final String id;  
   
     @ColumnInfo(name = "version_code")  
     public final int versionCode;  
   
     @Ignore  
-  private String something;  
+    private String something;  
   
     @Ignore  
-  VersionedThingy() {  
+    VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
     VersionedThingy(String id, int versionCode) {  
@@ -698,15 +699,15 @@ class VersionedThingy {
 @Entity(tableName = "thingy", primaryKeys ={"id", "version_code"})  
 class VersionedThingy {  
     @NonNull  
-  public final String id;  
+    public final String id;  
   
     @ColumnInfo(name = "version_code")  
     public final int versionCode;  
   
     @Ignore  
-  private String something;  
-  
-    @Ignore  
+    private String something;  
+    
+  @Ignore  
   VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
@@ -716,7 +717,7 @@ class VersionedThingy {
     }  
 }
 ```
-- Also note that adding **@ColumnInfo** to a **`transiernt`** field means that this field will be included when creating the table structure.
+- Also note that adding **@ColumnInfo** to a **`transient`** field means that this field will be included when creating the table structure.
 - By default, transient fields are ignored, but adding **@ColumnInfo** indicates that you want that default behavior to be overriden.
 
 ### Other @ColumnInfo Options
@@ -728,7 +729,8 @@ class VersionedThingy {
 @Entity(indices = {@Index("postalCode")})  
 class Customer {  
     @PrimaryKey  
- @NonNull  public final String id;  
+    @NonNull  
+    public final String id;  
       
     public final String postalCode;  
     public final String displayName;  
@@ -746,7 +748,8 @@ class Customer {
 @Entity  
 class Customer {  
     @PrimaryKey  
- @NonNull  public final String id;  
+    @NonNull 
+    public final String id;  
   
     @ColumnInfo(index = true)  
     public final String postalCode;  
