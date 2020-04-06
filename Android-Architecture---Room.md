@@ -235,3 +235,70 @@ static TripDatabase create(Context ctxt, boolean memoryOnly) {
 - From there, we can:
    - Call **`tripStore()`** on the **TripDatabase** top retrieve the **TripStore** DAO.
    - Call methods on the TripStore to query, insert, update, or delete Trip objects.
+
+## Testing Room
+### Writing Instrumentation Tests
+```java
+@RunWith(AndroidJUnit.class) 
+public class TripTests {
+	TripDatabase db;
+	TripStore store;
+
+	@Before
+	public void setUp() {
+		db = TripDatabase.create(InstrumentationRegistery.getTargetContext(), true);
+		store = db.tripStore();
+}
+	@After
+	public void tearDown() {
+		d.close();
+}
+}
+
+	@Test
+	public void basics() {
+		assertEquals(0, store.selectAll().size());
+
+		final Trip first = new Trip("Foo", 2880);
+
+		assertNonNull(first.id);
+		assertNotEquals(0, first.id.length());
+		store.insert(first);
+
+		assertTrip(store, first);
+
+		final Trip updated = new Trip(first.id, "Foo!!", 1440);
+		store.update(updated);
+		assertTrip(store, updated);
+		
+		store.delete(updated);
+		assertEquals(0, store.selectAll().size());
+}
+
+private void assertTrip(TripStore store, Trip trip) {
+	List<Trip> results = store.selectAll();
+
+	assertNotNull(results);
+	assertEquals(1, results.size());
+	assertTrue(areIdentical(trip, results.get(0)));
+
+	Trip result = store.findById(trip.id);
+
+	assertNotNull(result);
+	assertTrue(areIdentical(trip, result));
+}
+
+private boolean areIdentical(Trip one, Trip two) {
+	return(one.id.equals(two.id)) && 
+	(one.title.equals(two.title) &&
+	one.duration == two.duration);
+}
+}
+```
+- Here, we:
+   - Create an empty database.
+   - Get the DAO (TripStore).
+   - Confirm that there are no trips in the database.
+   - Create a **Trip** object and **insert()** it into the database, then confirm that the database was properly inserted.
+   - Create a new **Trip** object with the same ID as the first, **`update()`** the database using it, then confirm that the database was `properly modified`.
+   - Delete the **Trip** object, then confirm that the database has no trips once again.
