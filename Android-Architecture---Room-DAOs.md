@@ -1,4 +1,4 @@
-# Android Architecture - Room 
+
 ## DAOs and Queries
 #### Adding Parameters
 - As we saw with **`findById()`** on **TripStore**, you can map `method arguments` to `query parameters` by using **:** syntax.
@@ -60,13 +60,14 @@ List<Customer> findByPostalCodes(int max, String... postalCodes);
 @Entity(indices = {@Index(value = "postalCode", unique = true)})  
 class Customer {  
     @PrimaryKey  
- @NonNull  public final String id;  
+    @NonNull  
+    public final String id;  
   
     public final String postalCode;  
     public final String displayName;  
   
     @Ignore  
-  Customer(String postalCode, String displayName) {  
+    Customer(String postalCode, String displayName) {  
         this(UUID.randomUUID().toString(), postalCode, displayName);  
     }  
   
@@ -116,3 +117,91 @@ public class CustomerDisplayTuple {
 @Query("SELECT id, displayName FROM Customer WHERE postalCode IN (:postalCodes) LIMIT :max")
 List<CustomerDisplayTuple> loadDisplayTuplesByPostalCodes(int max, String... postalCodes);
 ```
+
+#### Aggregate Functions
+- A **@Query** can also return an **`int`**, for simple aggregate functions:
+```java
+@Query("SELECT COUNT(*) FROM Customer")
+int getCustomerCount();
+```
+- If you wish to compute several aggregate functions, create a "tuple"-style class to hold the values:
+```java
+package com.mariamaged.android.room.room1;  
+  
+public class CustomerStats {  
+    public final int count;  
+    public final String max;  
+  
+    public CustomerStats(int count, String max) {  
+        this.count = count;  
+        this.max = max;  
+    }  
+}
+```
+- And use AS to name the aggregate function "columns" to match the tuple:
+```java
+@Query("SELECT COUNT(*) AS count, MAX(postalCode) FROM Customer AS max FROM Customer")
+CustomerStats getCustomerStats();
+```
+
+### Dynamic Queries
+> Sometimes, you do not know the query at compile time.
+- One scenario for this is when you want to expose a Room-managed database via a **`ContentProvider`** to **`third-party apps`**.
+- You could document that you support a **`limited set of options`** in your provider's **`query()`** method, ones that you can map to **@Query methods** on you DAO.
+#### @RawQuery
+> Room 1.1.0 added a new option for this: @RawQuery.
+- Like @Query, this is an annotation that you can add to your method on your @Dao.
+- And, like @Query, you can have that method return instances of an @Entity or other POJO.
+- However, rather than supplying a `fixed SQL statement in the annotation`, you can provide `SupportSQLiteQuery object` as a parameter to the @RawQuery method.\
+&nbsp;
+- A **SupportSQLiteQuery** comes from the **support database API**, which is how Room interacts with your Room database.
+- Fortunately, for the purpose of @RawQuery, the only thing that you need from the API is **SimpleSQLiteQuery**.
+- Its **`constructor`** takes the same two parameters as does **`rawQuery()`** on a **`SQLiteDatabase`**:
+   - The SQL statement to execute.
+   - An `Object array of values` to use to replace `positional placeholders`.
+```java
+@RawQuery
+abstract List<Foo> _findMeSomething(SupportSQLiteQuery query);
+```
+
+```java
+@RawQuery
+abstract List<Foo> _findMeSomething(SupportSQLiteQuery query);
+
+List<Foo> findMeSomething(String value) {
+	return _findMeSomething(new SimpleSQLiteQuery("SELECT some, columns FROM your_table WHERE something = ?", new Object[] value));
+}
+```
+
+### Other DAO Operations
+> To get data out of a database, generally it is useful to put data into it.
+
+> Generally speaking, these scenarios are simpler than @RawQuery.
+
+#### Parameters
+- **@Insert**, **@Update**, **@Delete** work with entities.
+- TripStore uses varargs, so we can pass zero, one, or several Trip objects, though passing zero objects would be a waste of time.
+- However, in addition to varargs, you can have these methods accept:
+    - A single entity.
+    - Individual entities as separate parameters (void insert(Trip trip1, Trip trip2)).
+    - A list of entities.
+
+#### Return Values
+> Frequently, you have these methods return **void**.
+- However:
+   - For **@Update** and **@Delete**,
+      -  You can have them return an **`int`**.
+      - Which will be the **`number of rows affected`** by the update or delete operations.
+   - For an **@Insert** method accepting a **`single entity`**.
+     - You can have it return a **`long`**.
+     - Which will be the **`ROWID`** of the entity (and, if you are using an auto-increment int as your primary key, this will also be that key).
+   - For an **@Insert** method accepting multiple entities.
+     - You can have it return an **`array of long objects`**.
+     - Or a **`List of Long objects`**.
+     - Being the corresponding **`ROWID`** values for these inserted entities.
+
+
+### Conflict Resolution
+- **@Insert** and **@Update** 
+
+
