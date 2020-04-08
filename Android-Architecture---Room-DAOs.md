@@ -202,6 +202,90 @@ List<Foo> findMeSomething(String value) {
 
 
 ### Conflict Resolution
-- **@Insert** and **@Update** 
+- **@Insert** and **@Update** support an optional **`onConflict`** property.
+- This maps to `SQLite's ON CONFLICT clause` and indicates which should happen if there is either:
+   - A `uniqueness violation (duplicate primary key)`.
+   - A `NOT NULL` violation when the insert or update should occur.\
+&nbsp;
+- The default strategy for **@Insert** and **@Update** is ABORT.
+- You might want to consider changing that to be ROLLBACK, particularly if you start using transactions.
 
+![enter image description here](https://lh3.googleusercontent.com/f9--sVHSppVYjSRWHN97MroJOg8L3DSSx9zm9W_aGfJhWGHCZoKJ59b0WGF-vPS9YUKKQAB4Qhel)
 
+```java
+@Insert(onConflict = onConflictStrategy.ROLLBACK)
+void insert(Trip... trips);
+```
+
+### Other Operations
+> The primary problem with **@Insert**, **@Update**, and **@Delete** is that they need entities.
+- In part, that is so the DAO method knows what table to work against.\
+&nbsp;
+> For anything else, use **@Query**.
+- **@Query** not only works with operations that return result sets, but with *any* SQL that you wish to execute, even if that SQL does not return a result set.
+***
+    Examples
+```java
+@Query("DELETE FROM Customer")
+void nukeCustomersFromOrbit();
+```
+
+```java
+@Query("DELETE FROM Customer WHERE id IN (:ids)")
+int nukeCertainCustomersFromOrbit(String... ids);
+```
+### Transactions and Room
+- By default, SQLite treats each individual SQL statement as an individual transaction.
+- To the extent that Room winds up generating multiple SQL statements in response to out annotations, it is Room's responsibility to wrap these statements in a `suitable transaction`.\
+&nbsp;
+ - However, sometimes, you have `business logic` that requires a `transaction`, for `operations` that require `multiple DAO methods`.
+ - For example, persisting an invoice might involve inserting an **`Invoice`** might involve:
+    - Inserting an **`Invoice`**.
+    - And all of its **`InvoiceLineItem`** objects.
+    - And that might require more than one DAO method to achieve.
+
+#### Using @Transaction
+> Your DAO can `have one or more methods` that have the **@Transaction** annotation.
+- Whatever a **@Transaction-** annotated method does is wrapped in a SQLite transaction.
+- The transaction will be committed if the **@Transaction-** annotated method `does not throw an exception`.
+
+#### Custom Methods
+- Here, the idea is that your **@Transaction-** annotated method would make multiple DAO calls to other methods (e.g., ones with **@Insert** or **@Query** annotations), so that the work performed in those other methods "succeed or fail as a whole".
+- Note that you will need to use an **abstract** class, not an **interface**, as an **`interface`** cannot have arbitrary method implementations in them.
+
+```java
+public abstract class InvoiceStore {  
+  
+    @Insert  
+   public abstract void _insert(Invoice invoice);  
+  
+    @Insert  
+   public abstract void insert(List<InvoiceLineItem> lineItems);  
+   
+    @Transaction  
+    public void insert(Invoice invoice) {  
+        _insert(invoice);  
+        insert(invoice.getLineItems());  
+    }  
+}
+}
+```
+
+#### On @Query Methods
+- It may seem odd to specifically request a transaction on a **@Query-annotated** method.
+- After all, the default behaviour of SQLite is to have each individual SQL statement be in its own transaction.
+***
+
+    First Scenario
+- One is tied to **@Relation**.
+***
+    Second Scenario
+
+- The other is tied to Android's SQLite support: things gets weird when the result set of a query `exceeds 1 MB`.
+- In that case, using the regular Android **`SQLiteDatabase API`**, the **`Cursor`** that you get back does not contain the full result set.
+- Instead, it contains a *"window"* of results.
+- And, if you position the **`Cursor`** after that window, the query is **`re-executed`** to load in the next window.
+- This can lead to inconsistencies, if the database is changed in between those two database requests to populate the window.\
+&nbsp;
+> Room, by default, will load the entire result set into your entities, quickly moving through the windows as needed, but there is still a chance that a database modification occurs while this is going on.
+- Using **@Transaction** would help ensure that this is not an issue, by having the entire query - including traversing the window - occur inside a transaction.
