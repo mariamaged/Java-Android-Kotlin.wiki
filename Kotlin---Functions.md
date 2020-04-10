@@ -65,7 +65,7 @@ fun expressionBody(left: int, right: Int)  = left + right
 println(expressionBody(1, 1))
 ```
 
-#### Expression Bodes and Types
+#### Expression Bodies and Types
 - Another thing that we eliminated in this example is the **return type**.
 - We did not need to declare that **`expressionBody()`** returns an **`Int`**, as the **`compiler`** can determine that on its own.
    - It knows what the type of **`left`** is.
@@ -96,4 +96,81 @@ println(expressionType(1, 1));
     Second Argument
 - It turns out that a lot more things in Kotlin can be written in terms of expressions than you might think.
 
-###
+### Default Parameters Values
+- One annoyance in Java is that it lacks the concept of **`default parameter values`** that you have in other languages.
+##### JavaScript Example
+```kotlin
+function increment(base, amount = 1) {
+// something yummy
+}
+```
+##### Ruby Example
+```ruby
+def increment(base, amount = 1) 
+	# something yummy
+end	
+```
+
+##### Kotlin 
+- Here, we call **`increment()`** with either one or two values.
+   - If we only supply two values, then the caller controls **base** and **amount**.
+   - If we only supply one value, the default value of 1 will be used for **amount**.
+```kotlin
+fun increment(base: Int, amount: Int = 1) = base + amount
+println(increment(1)) // Prints 2.
+```
+
+### Named Parameters
+> Functions with a lot of default values are often called using named parameters.
+
+- In the form of a call, 
+   - Rather than identifying parameters by the `order` in which they appear in the call.
+   - You `explicitly` state the `name` of the parameter in the call itself.
+
+```kotlin
+fun increment(base:Int, amount: Int = 1) = base + amount
+
+println(increment(base = 1))
+println(increment(amount = 10, base = 1))
+```
+- You can even "mix and match" positional parameters and names parameters.
+
+```kotlin
+fun increment(base: Int, amount: Int = 1) = base + amount
+
+println(increment(1, amount = 10))
+```
+
+- In this particular example, we are not gaining much from this syntax.
+- However, complex functions with lots of default parameter values can gain a lot from this.
+- Here, six of the parameters have default values defined, and so they are optional when we call **`iCanHazCookie()`**.
+
+```kotlin
+fun iCanHazCookie(name: String,
+				  value: String,
+				  maxAge: Long? = null,
+				  expires: LocalDateTime? = null,
+				  domain: String? = null,
+				  path: String? = null,
+				  secure: Boolean = false,
+				  httpOnly: Boolean = false) : String {
+// Rest of code for creating a cookie header.
+}
+```
+> Positional Parameters Scenario:
+>  - Suppose that I want to create a cookie with a particular path, but I am willing to accept the `defaults` for the remaining `five optional parameters`.
+>   - If we were struck with **`positional parameters`**, we would have to call it like this.
+>    - In effect, the **`first three optional parameters`** are **`no longer optional`**, because we need them as **`placeholders`**.
+
+```kotlin
+val cookieHeader = iCanHazCookie("foo", "bar", null, null, null, "/");
+```
+
+> Named parameters scenario:
+```kotlin
+// First option.
+val cookieHeader = icanHazCookie(name = "foo", value = "bar", path = "/");
+
+// Second option.
+val cookieHeader = icanHazCookie("foo", "bar", path = "/");
+```
