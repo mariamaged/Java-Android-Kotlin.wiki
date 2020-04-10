@@ -161,3 +161,80 @@ println(1_234)
    - You can define literals in `hexadecimal` by using an **0x** prefix (0xFFA4C639).
    - You can also define `binary literals` by using an **0b** prefix (0b10110100).
 
+#### Mathematical Representation
+- **+** for addition.
+- **-** for subtraction.
+- **\*** for multiplication.
+- **/** for division.
+- **%** for the remainder after division ("modulo").
+> Parentheses can be used for grouping to offer manual control over the order of operations.
+
+> The default order of precedence puts multiplicative operations (*, /, %) higher than additive operations (+, -).
+
+```kotlin
+println(1+2*3)
+```
+- Prints 7.
+
+```kotlin
+println((1+2)*3)
+```
+- Prints 9.
+
+#### Boolean
+- Kotlin offers a **Boolean** type, with two values: **`true`** and **`false`**.
+   - **&&** for a logical AND.
+   - **||** for a logical OR.
+   - **!** for a logical NOT.
+
+#### Strings
+- Kotlin offers `two string quoting options`: **`double quotes`** and **`triple quotes`**.
+1. **Double-quoted strings** works like its Java counterpart:
+   - It cannot contain newlines.
+   - Special characters, such as newlines or tabs, need to be indicated via "escape sequences".
+   - There are eight escape sequences supported in Kotlin:
+      - **\t** for tab.
+      - **\b** for backspace.
+      - **\n** for newline.
+      - **\r** for "carriage return".
+      - **\\'** for a single quote.
+      - **\\"** for double quotes.
+      - **\\$** for dollar sign.
+      - **\\\\** for a backslash.
+    - Anything else can be encoded using Unicode escape sequences (e.g., \u221E for the infinity symbol).
+ - **Triple-quoted "raw" string:** does not support escape sequences but does support `embedded newlines`, `tabs`, and `anything else`.
+    - This allows you to directly express strings that otherwise would be a mess of text and escape sequences, resulting in more readable code.
+
+```kotlin
+println("""Hello World,
+	world!"""")
+```
+- However, indents then become a problem.
+- If your IDE wants to indent code to keep things aligned, it `might add spaces or tabs` inside of your string that you do not want.
+- To help with this, you can use **`trimMargin()`** function on **String** to eliminate unwanted indentation.
+   - Each line is inspected, and if the line starts with whitespace followed by the **`margin prefix`** that you passed to **`trimMargin() (>)`**.
+   - The whitespace and margin prefix are removed.
+   - If you do not pass any margin prefix to **`trimMargin()`**, the default prefix is **`|`**.
+```kotlin
+println("""Hello,
+	>world!""".trimMargin(">"))
+```
+```kotlin
+Hello,
+World
+```
+
+#### String Expressions
+> String concatenation works using the + operator as you would expect.
+- However, you will find a lot less string concatenation used in Kotlin than you may be used to in other languages like Java.
+- That is because Kotlin supports, like Ruby, supports **"string interpolation"**, where expressions embedded in String literals can be evaluated directly.
+```kotlin
+println("Hello, " + "world!")
+```
+
+#### Characters
+- In Kotlin, as in Java, a **Char** literal is represented by a single-quoted  character:
+```kotlin
+println('a')
+```
+- Also, similar to Java, escape sequences can be used for individual characters, much as they can be with strings.
