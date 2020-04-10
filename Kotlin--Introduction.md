@@ -109,7 +109,55 @@ fun main(args: Array<String>) {
    - Kotlin strings are a but more powerful than those in Java, as Kotlin adopted some of the string features offered in other programming languages.
 
 
+## Basic Types and Expressions
+### Basic Types and "Objectness"
+> From Kotlin's standpoint, everything is an object.
 
+- This stands **`in contrast`** to some languages, like **Java**, where basic types are **"primitives"** but have **`object counterparts`**.
 
+#### Numbers
+> Kotlin supports the same basic numeric types as does Java.
+- Byte (8-bit representation).
+- Short (16-bit representation).
+- Int (32-bit representation).
+- Long (64-bit representation).
+> And there are two-floating point types:
+- Float (32-bit representation).
+- Double (64-bit representation).
 
+#### Number Literals
+> Sometimes, you will use numbers directly into your code, as literal values, such as **`1234`** or **`3.14159`**.
+- By default, this will be an **Int** and a **Double**, respectively.
+  - If you want to make a literal be a **Long**, add an **L** suffix 
+  - If you want a floating-point literal be treated as a **Float**, not a Double, append **f** to the number.
+
+```kotlin
+println(1234::class)
+```
+- Prints class kotlin.Int
+
+```kotlin
+println(1234L::class)
+```
+- Prints kotlin.Long
+
+```kotlin
+println(3.14159::class)
+```
+- Prints kotlin.Double
+```kotlin
+println(3.14159f::class)
+```
+- Prints kotlin.Float
+***
+> Here, the **::class** syntax says *`"give me a reference to the Kotlin class for this object"`*.
+
+1. For longer numbers, if you like, you can use underscores for the **"thousands separator"**.
+```kotlin
+println(1_234)
+```
+   - Gives you 1234.
+2. For integral types, the default representation is in **decimal format**.
+   - You can define literals in `hexadecimal` by using an **0x** prefix (0xFFA4C639).
+   - You can also define `binary literals` by using an **0b** prefix (0b10110100).
 
