@@ -147,13 +147,13 @@ println(increment(1, amount = 10))
 
 ```kotlin
 fun iCanHazCookie(name: String,
-				  value: String,
-				  maxAge: Long? = null,
-				  expires: LocalDateTime? = null,
-				  domain: String? = null,
-				  path: String? = null,
-				  secure: Boolean = false,
-				  httpOnly: Boolean = false) : String {
+		  value: String,
+		  maxAge: Long? = null,
+		  expires: LocalDateTime? = null,
+		  domain: String? = null,
+		  path: String? = null,
+		  secure: Boolean = false,
+		  httpOnly: Boolean = false) : String {
 // Rest of code for creating a cookie header.
 }
 ```
