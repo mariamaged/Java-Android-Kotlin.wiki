@@ -59,7 +59,7 @@ println(count) // Prints 5
 
 
 // However
-// This work.
+// This works.
 var count = 5;
 count = 7;
 println(count)
@@ -80,3 +80,123 @@ count = 7
 - You will find that the vast majority of Kotlin code uses **val**.
 - If anything, **var** tends to be considered as a "workaround", for cases where **val** cannot be used for one reason or another.
 
+## More Operators
+> Now that we have variables, we have more operators that we can use.
+#### Increments and Decrements
+- Akin to many other programming languages, we can use **++** and **--** operators to increment and decrement a variable by 1.
+- Of course, these only work with **var**, as the value of **val** is **`"immutable"`** and cannot be changed.
+```kotlin
+var count = 5;
+count++
+println(count) // Prints 6.
+```
+
+```kotlin
+var count = 5
+++count
+println(count) // Prints 6.
+```
+
+```kotlin
+var count = 7
+--count
+println(count) // Prints 6.
+```
+
+#### Augmented Assignments
+- Similarly, there are also operators that evaluate a mathematical expression and assign it to the **`var`** in one shot, such as **+=**.
+- The are **-=**, ***=**, and **/=**, **%=** operators as well, combining those mathematical operators with assignments.
+
+```kotlin
+var count = 5;
+count += 2; // Equivalent to count = count + 2;
+println(count) / Prints 7.
+```
+#### Unary Operators
+> Most programming languages offer **!** (or some equivalent) as a "unary operator", which inverts the value of a Boolean:
+```kotlin
+val isThisTrue = true;
+
+println(!isThisTrue) // Prints false.
+```
+
+> Kotlin also has a **-** unary operator, which negates a number:
+```kotlin
+val whySoNegative = -5;
+println(-whySoNegative) // Prints 5.
+```
+
+## No Automatic Number Conversions
+- In many programming languages, you can convert numbers between shorter representations (like a Java **int**) and longer representations (like a Java **long**) just via assignments.
+- The compiler knows how to "upsize" the value.\
+&nbsp;
+- In Kotlin, though, that only works for `literals`, not variables.
+
+```kotlin
+// This works.
+val thisIsLong: Long = 5;
+```
+
+```kotlin
+// This does not work.
+val thisIsInt  = 5;
+val thisIsLong: Long = thisIsInt;
+
+println(thisIsLong::class)
+```
+- The compiler error will be something akin to:
+```kotlin
+error: type mismatch: inferred type is Int but Long was expected.
+val thisIsLong: Long = thisIsInt;
+```
+- Kotlin wants you to intentionally perform such conversions.
+- There is a **`toLong()`** function that does the trick.
+
+```kotlin
+val thisIsInt = 5;
+val thisIsLong: Long = thisIsInt.toLong();
+
+println(thisIsLong::class) // Prints Long.
+```
+
+### String Interpolation
+> Many programming languages offer some form of "string interpolation", where strings can contain `programming language expressions` directly in them.
+##### JavaScript Example
+- Using backticks to enclose the string.
+```javascript
+let count = 5;
+console.log(`The value of count is ${count}`);
+```
+- Prints: The value of count is 5
+
+##### Ruby Example
+- Ruby has a similar capability for double-quoted strings.
+```ruby
+count = 5
+puts "The value of count is #{count}"
+```
+##### Kotlin Example
+- For a simple variable reference, you can skip the braces and just use **$**:
+```kotlin
+val count = 5
+println("The value of count is $count")
+```
+- Arbitrary Kotlin expressions can be used with **${}** syntax:
+
+```kotlin
+val count = 3
+println("The value of count is not ${count + 2}")
+```
+- This can be very handy for assembling a string from many pieces, compared to using something like **StringBuilder** in classic Java.
+
+## Hey, What About ?
+> if you read Kotlin code, you will see variables declared with questions for types:
+
+```kotlin
+var something: Boolean? = null;
+println(something)
+```
+- Kotlin has many features that are not seen very often in other programming languages.
+- One of the most important of these features is how Kotlin handles **`null`** values.   
+   - **Boolean** is a type that is either *true* or *false*.
+   - **Boolean?** is a type that is either *true*, *false*, or *null*.
