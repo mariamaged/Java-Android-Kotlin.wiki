@@ -160,7 +160,7 @@ println(thingsList[1]) // Prints something completely different.
    - Providing comparison logic for sorting elements.
    - And so on.
 
-#### What is a Lamda Expression?
+### What is a Lamda Expression?
 > A simple way to start thinking about lamda expressions is to consider them just as a `set of Kotlin statements wrapped in curly braces`.
 
 ```kotlin
@@ -200,3 +200,113 @@ println(squarifier.invoke(3)) // prints 9
 - A lamda expression will return whatever **`its last statement does`**.
 - In the case of squarifier, it has only one statement: x * x.
 - So, that value is what the lamda expression returns from the call to **`invoke()`**.
+
+### Common Collection Operations
+##### Iteration
+> A common thing for a collection is to iterate over its contents.
+
+- There are two ways to do that in Kotlin:
+  - **forEach()**.
+  - **for()**.
+
+##### forEach()
+```kotlin
+val things = listOf("foo", "bar", "goo")
+things.forEach{ println(it) }
+```
+- In other ways, **`forEach()`** iterates over each member of the collection and **`invokes the lamda expression`** for each one in turn.
+- Our lamda expression happens to print out the value of the lamda's expression's parameter.
+- In our case, we use the shorthand **it** reference to that parameter.
+- Alternatively, we have could have given it a custom name:
+
+```kotlin
+val things = listOf("foo", "bar", "goo")
+things.forEach{thing -> println(thing)}
+```
+***
+- **`forEach()`** is a **function**, available for List and other collection types.
+- **`forEach()`** takes a lamda expression as a parameter.
+- It may not *look* like a function, given that it lacks parentheses after the **`forEach`** name.
+- In this case, this is a bit of simplified Kotlin syntax.
+- A function that takes `one lamda expression parameter` can be `called` `without the parentheses`.
+
+```kotlin
+val things = listOf("foo", "bar", "goo")
+things.forEach({thing -> println(thing) })
+```
+ - The lamda expression takes a single parameter.
+ - The type of the parameter is determined by the definition of the **`forEach()`** - just as a function can declare a parameter as being an Int or a String, it can `declare a parameter` as being a `lamda expression that takes itself a certain parameter`.
+
+### Good old-Fashioned for
+```kotlin
+val things = listOf("foo", "bar", "goo")
+
+for(thing in things) {
+	println(thing)
+}
+```
+- The parenthetical expression after the **for** keyword consists of:
+    - A name to use for an individual member.
+    - And the collection.
+    - Separated by the **in** keyword.
+- The block of code that follows can then refer to an individual member by whatever name you gave it, and that block will be executed once for each member in the sequence.
+
+#### filter()
+- If you have used **RxJava**, you will recall that its **Observable** class has a **`filter() operator`**, allowing you to pass on a **`subset of events`** based on some criteria that you specify.
+
+```kotlin
+val things = listOf("foo", "bar", "goo")
+
+things.filter{ it[1] == 'o'}.forEach{ println(it) }
+```
+- Here, we have chained expression.
+- We **filter()** the things collection.
+- The call **forEach()** on the output of **filter()**.
+
+> While this can be written on one line, you will see it more often with each expression starting on its own line.
+
+```kotlin
+val things = listOf("foo", "bar", "goo")
+
+things
+      .filter{ it[1] == 'o'}
+	  .forEach{ println(it) }
+```
+- Prints:
+```kotlin
+foo
+goo
+```
+#### map()
+> filter() passes along a strict subset of the items in the collection, but the items themselves are unchanged.
+
+- **map()**, by contrast, passes along each item from the collection, transformed by a lamda expression that you supply.
+
+```kotlin
+val things = listOf("foo", "bar", "goo")
+things
+	  .map { it.toUpperCase() }
+	  .forEach { println(it) }
+```
+- Prints:
+```kotlin
+FOO
+BAR
+GOO
+```
+- There is no requirement for **`map()`** to return the same type as it starts with, though:
+
+```kotlin
+val primes = listOf(1, 2, 3, 5, 7)
+primes
+	  .map{ 1.0 / it }
+	  .forEach{ println(it) }
+```
+- Prints:
+```kotlin
+1.0
+0.5
+0.3333333333333333
+0.2
+0.14285714285714285
+```
