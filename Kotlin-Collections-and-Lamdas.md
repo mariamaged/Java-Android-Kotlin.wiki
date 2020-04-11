@@ -152,3 +152,51 @@ println(thingsList[1]) // Prints something completely different.
 - The same distinction holds true for Map.
   - A Map is immutable.
   - But a MutableMap created via **`mutableMapOf()`** can be modified.
+
+### Introducing Lamda Expressions
+- It is particularly important when working with collections, as lamda expressions are critical for performing common operations, such as:
+   - Looping over the elements.
+   - Finding or filtering elements that match certain criteria.
+   - Providing comparison logic for sorting elements.
+   - And so on.
+
+#### What is a Lamda Expression?
+> A simple way to start thinking about lamda expressions is to consider them just as a `set of Kotlin statements wrapped in curly braces`.
+
+```kotlin
+val lamda = {println("Hello, world!")}
+```
+- However, as the **`val`** indicates, a lamda expression is an **object**.
+- You can:
+   - Hold onto them in variables.
+   - Pass them as function parameters.
+   - Do everything that you might do with other type of objects.
+> Kotlin lamda expressions closely resemble their **Java** counterparts, along with similar constructs in other languages, such as **Ruby blocks**.
+- If you receive a lamda expression, and you want to run it, call **invoke()**:
+
+```kotlin
+val lamda = { println("Hello, world!") }
+lamda.invoke() // Prints "Hello, world"
+```
+
+### Where Do We Use Lamda Expressions?
+1. At minimum, lamda expressions replace a lot of the **"listener"** or **"callback"** `patterns` that you might have used in **`Java`**.
+   - For example, instead of creating an implementation of a **Comparator** to support a **`sort()`** method, as we do in Java, you would use a lamda expression.
+2. Kotlin also lends itself towards the **functional programming** paradigm, where business logic is made up of chains of `linked function calls`.
+
+### Lamda Expressions, Parameters, and Return Values
+- Like functions, lamda expressions **`can take parameters`**:
+```kotlin
+val squarifier = {x: Int -> x *x }
+println(squarifier.invoke(3)) // prints 9
+```
+- The **`list of parameters`** to a lamda expression come at the `beginning`.
+- With the **`"body"`** of the lamda expression `following the ->`.\
+&nbsp;
+- However, single-parameter lamdas are very common.
+- For that, Kotlin offers a shorthands syntax: **it**.
+- If the Kotlin compiler `can determine the data type` for the parameter, you can `skip` the `parameter declaration` and just refer to the parameter as **it**.\
+&nbsp;
+- A lamda expression will return whatever **`its last statement does`**.
+- In the case of squarifier, it has only one statement: x * x.
+- So, that value is what the lamda expression returns from the call to **`invoke()`**.
