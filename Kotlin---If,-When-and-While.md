@@ -133,5 +133,64 @@ when(things) {
 	2 -> println("Something else.")
 	else -> println("And now for something completely different")
 }
-
 ```
+
+### Using when instead of else if
+> The **when** syntax from the preceding section is fairly similar to **switch** and **case**.
+> However, **`when`** has many more options.
+
+1. One option is to skip the parameter to the when.
+  - In that case, each branch has its own **`Boolean expression`**, and the `first` that evaluates to true is used.
+  - This results in a more direct analogue to **`if else/ if else`**.
+
+```kotlin
+val i = 3
+
+when {
+	i > 10 -> println("Something")
+	i > 2 -> println("Something else")
+	else -> println("And now for something completely different")
+}
+```
+
+### Consolidating Multiple Branches
+- If you have a `few values` that all should route to the same branch, you can use a **`comma-delimited list`** instead of a **`single value`** for the branch comparison.
+  - Kotlin will compare each of the comma-delimited values and if `any of them match`, that branch is used.
+- For numbers, you can use **`..`** syntax and **`in`** to set up a "range" and test against it.
+```kotlin
+val thingy = "foo"
+
+when(thingy) {
+"foo", "goo" -> println("Something")
+"bar", "baz", "frobozz" -> println("Something else")
+else -> println("And now for something completely different")
+}
+```
+```kotlin
+val i = 3
+
+when(i) {
+in 3..10 -> println("Something")
+in 1..2 -> println("Something else")
+else -> println("And now for something completely different")
+}
+```
+
+### Expressions As Branch Conditions
+- The value for comparison does not need to be constant - any expression will work.
+- Here, the second branch compares **`thingy`** to **`otherThingy.toLowerCase()`** - in this case, they are equal, and so that branch is used.
+```kotlin
+val thingy = "bar"
+val otherThingy = "BAR"
+
+when(thingy) {
+	"foo", "goo" -> println("Something")
+	otherThingy.toLowerCase() -> println("Something else")
+	else -> println("And now for something completely different")
+}
+```
+
+## While
+
+
+
