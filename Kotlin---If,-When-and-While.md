@@ -190,7 +190,194 @@ when(thingy) {
 }
 ```
 
-## While
+### While
+> Just as **`if`** is fairly common in programming languages, so is **`while`** or some other loop that is based on evaluating a condition.
 
+##### Java
+```java
+int i = 0
 
+while(i < 10) {
+i++;
+}
+```
 
+##### JavaScript
+```javascript
+var i = 0;
+while(i < 10) {
+i++;
+}
+```
+
+##### Ruby
+```ruby
+i = 0
+
+while i < 10
+i += 1
+end
+```
+
+##### Kotlin
+```kotlin
+var i = 0
+
+while(i < 10) {
+i++
+println(i)
+}
+```
+
+- However, **`while`** is not common in Kotlin as it is in other languages.
+- More often we use operations on collection (e.g, **`forEach()`**) rather than while.
+- However, it exists, should you find the need for it.
+
+#### when Expressions
+- **when** can also be used as an expression:
+
+```kotlin
+val i = 3
+
+val message = when(i) {
+in 3..10 -> "Something"
+in 1..2 -> "Something else"
+else -> "And now for something completely different"
+}
+
+println(message) // Prints "Something".
+```
+- Technically, the branches of the **if** or **when** do not have to evaluate to the same type.
+
+```kotlin
+val i = 3
+
+val message = when(i) {
+in 3..10 -> "Soemthing"
+in 1..2 -> 5
+else -> "And now for something completely different"
+}
+
+println(message) // Prints "Something"
+```
+- However, you will get some compiler warnings:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/qWJHNilkcgYo-olvFvZ0lqAljfppWd2JvbLV5uFlGB5FyCbU83YYYfVrDUu6C9wUurYV4JQHEUVP)
+
+- Here, the compiler is telling you that since the branches evaluated to different types, the implied type of **`message`** is **`Any`**.
+- **`Any`** in **Kotlin** is roughly analogous to **`Object`** in **Java** - it is the root type of the class hierarchy.
+    - Every class in Kotlin eventually extends from Any.
+    - Any is the common ancestor class of **Int** and **String**, which is why the compiler chose that as the type for message.
+- The warning is there to hint to you that perhaps what you wrote is not what you really have in mind.
+
+### Else Required
+- Normally, **if** and **when** do not have to be **`exhaustive`**.
+  - Exhaustive means that all possibilities are covered by some branch.
+
+> Examples for exhaustive:
+
+```kotlin
+if(i > 10) {
+	// Do something.
+}
+else {
+	// Do something else.
+}
+``` 
+
+> Examples for not exhaustive:
+```kotlin
+if(i > 10) {
+	// Do something.
+}
+```
+
+```kotlin
+val i = 3
+
+when  {
+	i > 10 -> println("Something")
+	i > 2 -> println("Something else")
+}
+```
+- In these cases, there are values for *i* for which *none* of the branches is valid.\
+&nbsp;
+ - For **`standalone`** **if** and **when** statements, this is fine.
+ - However, if you are going to use **if** and **when** as **`expressions`**, they must be exhaustive.\
+&nbsp;
+ - If you try a non-exhaustive **if** or **when** for an expression, such as:
+
+```kotlin
+val i = 3
+
+val message = when(i) {
+	in 3..10 -> "Something"
+	in 1..2 -> 5
+}
+
+println(message)
+```
+... you will get a compilation error.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/aeNtx1hmCTv7mziwKzZtvbRPVl5USgUHKZUCr025zDvHQLthQU5BHjWIWob8vEpMN702Wh1PuWTC)
+
+### Bustin' Out
+> Sometimes, while you in a loop, you will want to change the normal flow of the loop.
+
+> For example, you are in a for loop, and after the 5th item, you wish to exit the loop, perhaps in response to some signal (e.g., a cancellation flag was set).
+- You can always **return** to exit the entire function that you are in.
+- Beyond that, though, there are two loop control statements that you can use:
+  - **break**.
+  - **continue**.
+- These work much like their counterparts in Java and other programming languages.
+***
+
+    break
+- Abandon the loop.
+```kotlin
+var i = 0
+while(i < 10) {
+	i++
+	if(i == 5) break
+	println(i)
+}
+```
+- Once i is equal to 5, we break out of the loop.
+- Since we are doing that before the `println()` call, we do not print 5 to the output.
+
+```kotlin
+1
+2
+3
+4
+```
+***
+
+    continue
+- Skip the rest of this pass through the loop, and move along to the next pass through the loop.
+
+```kotlin
+var i = 0
+
+while(i < 10) {
+	i++
+	if(i == 5) continue
+	println(i)
+}
+```
+- We are going through the loop all 10 times, unlike in the **break** clause.
+- However, we are skipping part of the loop via **`continue`** -specifically we are skipping over the println() call.
+
+```kotlin
+1
+2
+3
+4
+6
+7
+8
+9
+10
+```
