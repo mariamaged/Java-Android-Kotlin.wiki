@@ -350,8 +350,8 @@ if(lots.length > 0) {
 ```kotlin
 fun reciprocate(vararg values: Int) {
 	values
-		  .map { 1.0 / it }
-		  .forEach { println(it) }
+	      .map { 1.0 / it }
+	      .forEach { println(it) }
 }
 reciprocate(1, 2, 3, 5, 7)
 ```
@@ -373,7 +373,7 @@ fun capped(vararg string: String) = strings.map { it.toUpperCase }
 val things = arrayOf("foo", "bar", "goo")
 
 capped(*things)
-			  .forEach { println(it) }
+               .forEach { println(it) }
 ```
 - Things get a bit strange with types that map to **JVM primitives**, though.
 - **`vararg`** expects the **`dedicated array types`** to be used with the **`spread operator`**.
@@ -381,8 +381,8 @@ capped(*things)
 ```kotlin
 fun reciprocate(vararg values: Int) {
 values
-	  .map { 1.0 / it)
-	  .forEach { println(it) }
+      .map { 1.0 / it)
+      .forEach { println(it) }
 }
 val primes = intArrayOf(1, 2, 3, 5, 7)
 reciprocate(*primes)
