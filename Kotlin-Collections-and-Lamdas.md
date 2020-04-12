@@ -310,3 +310,85 @@ primes
 0.2
 0.14285714285714285
 ```
+
+### Varargs
+> Many programming languages have the concept of "varargs": parameters are declared for a method or function that that represent zero, one, or several values.
+
+- In **Java**, we use **`...`** syntax.
+- **lots** is treated as a **`Java array`**, in this case an array of String objects.
+```java
+void something(String... lots) {
+	if(lots.length>0) {
+	// Do something.
+}
+}
+```
+- **JavaScript** just dumps everything not matched by named parameters into an **`arguments array`**.
+```javascript
+function something() {
+if(arguments.length > 0) {
+	// Do something.
+}
+}
+``` 
+- **Ruby** uses * syntax:
+
+```ruby
+def something(*lots) {
+if(lots.length > 0) {
+// Do something.
+}
+}
+```
+- **Kotlin** dedicates the **`vararg`** keyword to this role.
+- Here, **`reciprocate`** can accept:
+  - Zero parameters.
+  - One parameter.
+  - Many parameters.
+- We assign the vararg a name (values).
+- The parameters are given to us in the form of an **`Array`**.
+```kotlin
+fun reciprocate(vararg values: Int) {
+	values
+		  .map { 1.0 / it }
+		  .forEach { println(it) }
+}
+reciprocate(1, 2, 3, 5, 7)
+```
+- Any expression , including simple variable references, can be supplied for values.
+```kotlin
+val foo = 1
+val bar = 2
+val goo = 3
+val baz = 5
+val heyWhatComesAfterBaz = 7
+reciprocate(foo, bar, goo, baz, heyWhatComesAfterBaz)
+```
+- In addition, Kotlin offers special support for an existing **`Array`**.
+- If you already have an Array with the values that you want to supply, but the function that you are calling uses **`vararg`** (instead of Array parameter), you can use the **"spread operator"**.
+
+```kotlin
+fun capped(vararg string: String) = strings.map { it.toUpperCase }
+
+val things = arrayOf("foo", "bar", "goo")
+
+capped(*things)
+			  .forEach { println(it) }
+```
+- Things get a bit strange with types that map to **JVM primitives**, though.
+- **`vararg`** expects the **`dedicated array types`** to be used with the **`spread operator`**.
+
+```kotlin
+fun reciprocate(vararg values: Int) {
+values
+	  .map { 1.0 / it)
+	  .forEach { println(it) }
+}
+val primes = intArrayOf(1, 2, 3, 5, 7)
+reciprocate(*primes)
+```
+
+#### Other JVM Collections
+>- If you are using **`Kotlin/JVM`** - for example, if you are using Kotlin for ordinary Android development - you are welcome to use **`JVM collection types`** such as **LinkedList**.
+- On the whole, you should stick with Kotlin collection types where possible, as the Kotlin types are more "natural" for use in Kotlin.
+- But sometimes you will find a Java class that fits your scenario better, such as using a **LinkedHashMap** to implement an **LRU-style cache**.
