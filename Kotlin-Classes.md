@@ -363,3 +363,227 @@ init {
 - This is merely a matter of `code formatting`.
 - Typical Kotlin will split long parameter lists up this way, `with one parameter per line`.
 
+
+## Inheritence
+> As with many object-oriented classes, Kotlin supports class inheritance.
+
+> A subclass inherits from a superclass, and what it "inherits" from are all of the:
+>  - Properties.
+>  - Functions.
+>  - Constructors.
+
+### What Happens By Default
+- The **`default base class`** for a Kotlin class is **Any**.
+
+#### Extending a Class
+##### Java
+- We use the `extends` keyword.
+```java
+class Foo extends Bar{
+
+
+}
+```
+##### Ruby
+- We use the `<` symbol.
+```ruby
+class Foo < Bar
+
+end
+```
+
+##### Kotlin
+- We use the `:` symbol.
+```kotlin
+class Foo(var count: Int) : Any() {
+	fun something() {
+		count += 1
+		println("something() was printed $count times")
+	}
+}
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.something()
+```
+
+### Chaining to the Superclass Constructors
+- The **()** at the end of **Any()** is actually a **`call`** to the **`superclass constructor`**.
+- You will need to supply parameters to that call, if the superclass requires them.
+  - **Base** has a constructor requiring a tag parameter.
+  - **Foo** needs to supply that parameter when it calls the **Base() constructor**.
+  - Bu then Foo can reference the **tag property** that it `inherits`, including it as part of the printed output.
+
+```kotlin
+open class Base(val tag: String)
+
+class Foo(var count: Int) : Base("Foo example") {
+	fun something() {
+		count += 1
+		println("$tag: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+foo.something()
+foo.something()
+foo.something()
+```
+
+### Open classes
+> You will notice that the declaration of **Base** has something beyond a constructor parameter: it is `prefixed with the open keyword`.
+
+- In **Java**, by default, any class can be extended by a subclass.
+- To prevent a class from being extended, you have to mark it as **`final`**.\
+&nbsp;
+- Kotlin goes the opposite route.
+- Kotlin classes *cannot* be extended by default.
+- You have to mark classes that can be extended using **`open`**.
+- Failure to do that results in an error.
+
+> So, if we remove the open from the previous example.
+
+```kotlin
+class Base(val tag: String)
+
+class Foo(var count: int) : Base("Foo Example") {
+	fun something() {
+		count += 1
+		println("something() was called $count times")
+ }
+}
+
+val foo = Foo(0)
+foo.something()
+foo.something()
+foo.something()
+```
+
+> We get a compilation error.
+
+![enter image description here](https://lh3.googleusercontent.com/6zPkBKOlqWsEPn5WkzpWE40viBRXGV9rVHh55UkjuvrcyEPtc1MH1mg5UlrMHBL0qo_haBkZVYYO)
+
+> This has an important side effect:
+> - You cannot create subclasses of arbitrary classes that you do not control.
+>  - Only if the implementer of that other class is willing to support subclasses will the implementer use the **open** keyword, and only those classes you can extend.
+- This approach is uncommon in major programming languages.
+- Basically, Kotlin recognizes that inheritance is a **`potentially fragile relationship`** between two classes.
+- Ideally, the classes adhere to the **Liskov substitution principle**.
+  - This basically states that instances of a `subclass` should be usable *everywhere* that instances of the `superclass` can be used.
+
+
+### Overriding Functions
+> As you might expect, a subclass can call functions that it inherits from its superclass:
+
+```kotlin
+open class Base(val tag: String) {
+	fun gimmeTheTag() = tag
+}
+
+class Foo(var count: int) : Base("Foo Example")  {
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	 }
+}
+
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.something()
+```
+- And, as you might expect, a subclass can override functions of its superclasses.
+  - At least, if those too are marked as open.
+- *`By default`*, a Kotlin function is 
+   - Not open.
+   - Cannot be overriden.
+-  Not only must the superclass function be marked as open, but the *`overriding function`* must be marked with *`override`*.
+
+```kotlin
+open class Base(val tag: String) {
+	open fun gimmeTheTag() = tag
+}
+
+class Foo(var count: Int) : Base("Foo expression") {
+	override fun gimmeTheTag() = "Not the Original Tag"
+
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.something()
+```
+
+```kotlin
+Not the Original Tag: something() was called 1 times 
+Not the Original Tag: something() was called 2 times 
+Not the Original Tag: something() was called 3 times
+```
+- By default, **open** is transitive.
+- Once a function is marked as **open**, it is open for **`all subclasses down the hierarchy`**, regardless of whether intervening classes **`override`** the function or not.
+
+```kotlin
+open class Base(val tag: String) {
+	open fun gimmeTheTag() = tag
+}
+
+open class Intermezzo(val thing: String) : Base(thing) 
+
+class Foo(var count: Int) : Intermezzo("Foo example") {
+	override fun gimmeTheTag() = "Not the Original Tag"
+
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+foo.something()
+foo.something()
+foo.something()
+```
+
+```kotlin
+Not the Original Tag: something() was called 1 times 
+Not the Original Tag: something() was called 2 times 
+Not the Original Tag: something() was called 3 times
+```
+
+- However, if **Intermezzo** makes its version of that function as **`final`**.
+
+```kotlin
+open class Base(val tag: string) {
+	open fun gimmeTheTag() = tag
+}
+
+open class Intermezzo(val thing: String) : Base(thing) {
+		final override fun gimmeTheTag() = "-$thing-"
+}
+
+class Foo(var count: Int) : Intermezzo("Foo expression") {
+		override fun gimmeTheTag() = "Not the Original Tag"
+		fun something() {
+			count += 1
+			println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+```
+- This results in an error.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/tAY8ym998AdKbnaqXnJ-4RqDoGiwfYlfeKobpX2Lou2i2Ei3DPkoThBEBEm6yCfKx4Kfo_5NZ9z6)
+
+
+
+
+
+
