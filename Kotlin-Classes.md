@@ -693,5 +693,228 @@ foo.something()
 foo.something()
 ```
 
+### Chaining to Superclass Functions
+- Like **Java**, **Kotlin** uses a **`super . prefix`** to allow code in a subclass to specifically call implementations in a superclass.
+- Typically, you do this in a function that you overrode.
+   - To execute the superclass implementation.
+   - As part of the overriden function's implementation.
+```kotlin
+open class Base(val tag: String) {
+	open fun gimmeTheTag() = tag
+}
 
+class Foo(var count: Int) : Base("Foo Example") {
+	override fun gimmeTheTag() = super.gimmeTheTag() + "-Extended"
+
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+foo.something()
+foo.something()
+foo.something()
+```
+
+```kotlin
+Foo Example-Extended: something() was called 1 times 
+Foo Example-Extended: something() was called 2 times 
+Foo Example-Extended: something() was called 3 times
+```
+
+### Inheritance Tests
+> Sometimes, we need to know whether a reference to some supertype is an instance of some subtype.
+- In **Java**, usually we do this via **`instanceof`**.
+- So if we have a class hierarchy like this:
+
+```java
+class Animal {
+
+
+}
+
+class Frog extends Animal {
+
+}
+
+class Axotl extends Animal {
+
+
+}
+```
+
+... we can use **`instanceof`** to see if some Animal is really a **`Frog`**:
+
+```java
+void something(Animal criter) {
+	if(critter instanceof Frog) {
+		// Do froggy things.
+	}
+}
+```
+
+- In **Ruby**, **`kind_of?`**, or **`is_a?`** are the typical ways of accomplishing the same thing.
+
+```ruby
+def something(critter) 
+	if critter.is_a? Frog
+	# Do froggy things.
+	end
+end
+```
+
+- In **Kotlin**, the same syntax as Java is used, with a shorter keyword: **`is`**.
+
+```kotlin
+open class Animal
+
+class Frog : Animal()
+
+class Axotl : Animal()
+
+val critter : Animal = Frog()
+if(critter is Frog) println("Ribbit!") 
+else println("Ummm... whatever noise an axolotl makes!")
+```
+
+### Inheritance and when
+- In Kotlin, we can use **is** not only as part of an expression, but we can use it as a test for a **when** clause.
+- This is helpful if you have a series of subtypes to check and handle separately.
+   - Though you may be better served by using **`function overloading`**.
+   - And putting the logic in the classes themselves.
+   - (e.g., have a *`makeSound()`* function that all Animal classes implement, so you can just call *`makeSound()`* on any Animal and get the desired result.
+
+```kotlin
+open class Animal
+
+class Frog: Animal()
+class Axolotl: Animal()
+
+val critter: Animal = Frog()
+when(critter) {
+	is Frog -> println("Ribbit!")
+	else -> println("Umm...whatever noise an axolotl makes!")
+}
+```
+
+### Casting
+> **Java** programmers have a long history with casting objects.
+- This turns a reference to a supertype into a subtype.
+- In **Java**, we use the subtype name in parentheses to perform the **`cast`**.
+
+```java
+void something(Animal critter) {
+	if(critter instanceof Frog) {
+		Frog frog = (Frog) critter;
+		  
+	    // Do something with the frog.
+	}
+	else {
+		Axolotl axolotl = (Axolotl) critter;
+ 
+		// Do something with the Axolotl.
+     }
+}
+```
+
+- In **Kotlin**, casting gets a bit more interesting, because the compiler tries to help the `reduce` the `number of casts` that you need.
+- In fact, well-written Kotlin code rarely involves casting.
+
+#### Manual
+- In Kotlin, you can use the **`as`** keyword.
+
+```kotlin
+val critter: Animal = Frog()
+val kermit = critter as Frog
+```
+
+#### Smart Casts
+- In the Java code, in the if block, we cast critter to be a **Frog**.
+- We know this is `safe`, because we checked the `type validity` with **`instanceof`** in the **`if test`**.
+
+> SO, IF *WE* KNOW THE CRITTER IS A FROG...WHY DOESN'T JAVA?
+
+> Presumably, the Kotlin developers asked themselves that sort of question.
+
+> Inside of **if** and **when** blocks, if we know that a variable is really of some subtype, the compiler lets us skip the casts and allows us to refer to the variable as the subtype, `EVEN THOUGH IT WAS DECLARED AS A SUPERTYPE`.
+
+```kotlin
+open class Animal
+
+class Frog: Animal() {
+	fun hop() = println("Hop!")
+}
+
+class Axolotl: Animal() {
+	fun swim() = println("Swish!")
+}
+
+val critter: Animal = Frog()
+
+when(critter) {
+	is Frog -> critter.hop()
+	is Axolotl -> critter.swim()
+}
+```
+- In a **Java** style world, this would not compile.\
+&nbsp;
+- **`critter`** is an **`Animal`**.
+  - **`Animal`** has neither **hop** or **swim**.\
+&nbsp;
+> However, Kotlin realizes that the **is Frog** code will only be executed if **critter** is a **Frog**, so it allows us to call hop() on critter, as if critter were declared as a Frog instead of an Animal.
+
+- However, this only works when the compiler is *certain* of the type.
+- As a result, this subtly-different edition of that code fails with a compile error.
+> Here, we replace **is Axolotl** with **else**.
+- The Kotlin compiler knows that critter is not a Frog, as otherwise we would not be executing the **else**.
+- However, critter might not be an Axolotl, as it could be an instance of Animal.
+- As a result, Kotlin `cannot assume that is safe` to call swim() on a critter, as while an Axolotl can swim(), an Animal cannot.
+
+```kotlin
+open class Animal 
+
+class Frog : Animal() {
+	fun hop() = println("Hop!")
+}
+
+class Axolotl : Animal() {
+	fun swim() = println("Swish!")
+}
+
+val critter : Animal = Frog()
+when(critter) {
+	is Frog -> critter.hop()
+	else -> critter.swim()
+}
+```
+
+![enter image description here](https://lh3.googleusercontent.com/6DkBmya6omACHEWjo5mT4hZfWiRttJC4xgUEf46W8UyrQQlmOUom_CZtJO1WBdPX9_jbTv2CsLSh)
+
+- To get it to compile, we need to manually cast the **critter** to be an **Axolotl**:
+```kotlin
+open class Animal
+
+class Frog: Animal() {
+	fun hop() = println("Hop!")
+}
+
+class Axolotl: Animal() {
+	fun swim() = println("Swish!")
+}
+
+val critter: Animal = Frog()
+
+when(critter) {
+	is Frog -> critter.hop()
+	else -> (critter as Axolotl).swim()
+}
+```
+- While this compiles, it *might* crash at runtime giving this error message from Kotlin/JVM.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/F-baI9-gcKkLqQgSZ-xCw6DxoENYrcI50bsKtp4GFVWpYnanRfV2fH-rPOBMvntJlnQHGHLPKcmf)\
+&nbsp;
+> Kotlin's "smart cast" - as this automatic casting is called - not only saves you from typing, but it also helps you avoid improper manual casts.
 
