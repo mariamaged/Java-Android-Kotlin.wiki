@@ -582,8 +582,116 @@ class Foo(var count: Int) : Intermezzo("Foo expression") {
 
 ![enter image description here](https://lh3.googleusercontent.com/tAY8ym998AdKbnaqXnJ-4RqDoGiwfYlfeKobpX2Lou2i2Ei3DPkoThBEBEm6yCfKx4Kfo_5NZ9z6)
 
+### Overriding Properites
+- It is also possible for a class to declare a *property* as **`open`**, allowing classes to override it.
+- Mostly, this is needed for properties declared as constructor parameters.
 
+```kotlin
+open class Base(val tag: String) {
+	open fun gimmeTheTag() = tag
+}
 
+open class Intermezzo(val thing: String) : Base(thing) 
+
+class Foo(var count: Int) : Intermezzo("Foo example") {
+	override fun gimmeTheTag() = "Not the Original Tag"
+
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+foo.something()
+foo.something()
+foo.something()
+```
+>  - Notice that the constructor parameter for `Base` is called **tag**.
+>   - While the constructor parameter for `Intermezzo` is called **thing**.
+>   - They happen to be the same value.
+
+- Suppose, though, that we wanted to name these the same, such as having them both as **tag**:
+
+```kotlin
+open class Base(val tag: String) {
+	open fun gimmeTheTag() = tag
+}
+
+open class Intermezzo(val tag: String) : Base(tag)
+
+class Foo(var count: Int) : Intermezzo("Foo example") {
+	override fun gimmeTheTag() = "Not the Original Tag"
+	
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.somthing()
+```
+- This results in a compile error.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/Uy6Ib6rSJ2DrLQfs3rgr8GgxLihvv8u7z_FKL7uyBDZxygvg-s915SxmdrcY0jXXyXV7X9bgDQHr)
+
+- This is because both are **DECLARED AS PROPERTIES**, and by default you cannot re-declare a property by reusing the name.\
+&nbsp;
+- One way to address this is to realize that we do not need the constructor parameter in Intermezzo to be a property.
+- It could be a **PLAIN** constructor parameter.
+
+```kotlin
+open class Base(val tag: string) {
+	fun gimmeTheTag() = tag
+}
+
+open class Intermezzo(tag: String) : Base(tag)
+
+class Foo(var count: Int) : Intermezzo("Foo example") {
+	override fun gimmeTheTag() = "Not the Original Tag"
+
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.something()
+```
+
+- What the compiler suggests, though, is that we can make **tag** in **Base** be **`open`** then override it in Intermezzo:
+
+```kotlin
+open class Base(open val tag: String) {
+	open fun gimmeTheTag() = tag
+}
+
+open class Intermezzo(override val tag: String) : Base(tag)
+
+class Foo(var count: Int) : Intermezzo("Foo example") {
+	override fun gimmeTheTag() = "Not the Original Tag"
+
+	fun something() {
+		count += 1
+		println("${gimmeTheTag()}: something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.something()
+```
 
 
 
