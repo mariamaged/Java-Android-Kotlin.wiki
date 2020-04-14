@@ -130,3 +130,58 @@ notFoo.something()
  - Anything marked as private is inaccessible in other files.
 
 
+### What About Package-Private?
+> The closest thing that Java has to this sort of **`private`** rule is its default **"package-private"** visibility.
+> - By default, any class, method, or field is visible to other code in the same Java package, as determined by the **`package`** statement.
+> - Code in other packages cannot access that package-private code.
+- Kotlin does not offer package-private visibility.
+- While packages can be useful for code organization, and may be important when **`interoperating with Java code`**, kotlin does not use them to control visibility.
+
+### What About Internal?
+> There is a fourth visibility option in Kotlin, called **`internal`**.
+
+- For most simple projects, internal is useless and is equivalent to being public.
+- Where **`internal`** comes into play is when your project is divided into a collection of some type of **"modules"**.
+  - For example, in an `Android project`, by default you have a **`single module (app)`**, but you can elect to define additional modules.
+  - The precise definition of "module" depends entirely on `where the Kotlin code is being used` (e.g., an Android project) and is not defined by the language itself.\
+&nbsp;
+- What *is* defined is what **`internal`** means: 
+  - Anything marked as internal is visible to code in the same module but is not visible to code in other modules.
+
+## Scope
+- Visibility controls who can see what.
+- Scope controls where things exist.
+  - This has an indirect impact on visibility: if something does not exist, it cannot be accessed by anything.\
+&nbsp;
+- However, scope more directly controls things like **`garbage collection`**, as scope helps to determine the **`lifetime of objects`**.
+
+## Global
+- Top-level definitions in a Kotlin source file are global in scope.
+- **Immutable** globals - classes, val, etc. - will exist for the life of the **`process`** that is executing the Kotlin code.
+- **Mutable** globals -  such as var:
+   -  Have references that will live forever.
+   - But the objects that those references reference might come and go as the value of that reference changes.
+
+##### Example Code
+```kotlin
+class Foo {
+	fun something() = println("Hello, world!")
+}
+
+val foo = Foo()
+foo.something()
+
+var bar = Foo()
+bar.something()
+
+bar = Foo()
+bar.something()
+```
+- Both the `Foo class` and the `foo property` are **`global`** and **`immutable`**.
+- `bar` is considered to be global.
+- The difference is that `bar` is **`mutable`**.
+ - So while anything that bar points to cannot be garbage collected, once bar is pointing to something else (e.g., another instance of Foo), whatever bar *used* to point to can be garbage collected.
+
+
+
+
