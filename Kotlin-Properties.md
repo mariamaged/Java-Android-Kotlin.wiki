@@ -138,3 +138,112 @@ foo.something()
 
 ![enter image description here](https://lh3.googleusercontent.com/x4h0t41QLNH_XvE4PmBBEfP-1uVfL3IOvL8rTN2tPPVGdqTWuOY9SryYJJAhxclm1rSVDBYa4ybO)
 
+
+### Eh, Whatever
+- Yet another possibility is to use **by lazy**:
+
+```kotlin
+class Foo(val rawLabel: String) {
+	var count = 0
+	val label: String by lazy { rawLabel.toUpperCase() }
+
+	fun something() {
+		count += 1
+		println("$label: something() was called $count times"
+	}
+}
+
+val foo = Foo()
+
+foo.something()
+foo.something()
+foo.something()
+```
+- Here, label is initialized lazily.
+- Whenever we first attempt to use **label**, the `lamda expression` will be `executed`, and that value is what we see as the value of **label**.
+- In this case, the lamda expression takes a constructor parameter and converts it to all caps, so our output is:
+
+```kotlin
+FOO: something() was called 1 times
+FOO: something() was called 2 times
+FOO: something() wad called 3 times
+```
+
+- In truth, we would not need to use **by lazy** here.
+- Since the constructor parameter:
+  - Is available at initialization time.
+  - It is not changing.
+   we could just initialize **label** normally.
+
+```kotlin
+class Foo(val rawLabel: String) {
+	var count = 0
+	val label = rawLabel.toUpperCase()
+
+	fun something() {
+		count += 1
+		println("$label: something() was called $count times")
+	}
+}
+```
+- As with **lateinit var**, **by lazy** is good for cases where you cannot initialize the val up front, for whatever reason.
+   - (e.g., onCreate() has not yet been called on your Android Activity).
+- And as with **lateinit var**, you run the risk of crashing if the conditions are not ready for your lamda expression to be evaluated.
+
+> The difference amounts to "push" versus "pull".
+> - With **lateinit var**, we try to initialize the property as soon as it is practical, `pushing` a value into it.
+> - With **by lazy**, we hope that we do not try referencing it before the lamda expression will work...but once it *is* referenced, we `pull` its initial value from other data, using the lamda expression to derive the value that we want to use.
+
+### Fake Properties
+- Another way to initialize a property...is to have it only look to outsiders like it is a regular property.
+
+> We usually distinguish between accessing a property and calling a function by the accessing of existence of **parentheses**.
+> - anObject.someProperty references a **`property`**.
+>  - anObject.thstFunction() references a **`function`**.
+
+
+### Constructor Parameters Sans var Or val
+- Before, we saw how to define constructor parameters that are **`val`** or **`var`** properties.
+
+```kotlin
+class Foo(var count: Int) {
+	fun something() {
+		count += 1
+		println("somrthing() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+foo.something()
+foo.something()
+foo.something()
+```
+
+- Technically, the **`val`** or **`var`** keyword is **`optional`**.
+- However, **PLAIN** constructor parameters are `not accessible` from `ordinary functions`.
+- They `are accessible` when initializing properties, either:
+    - In direct initializer expressions.
+    - Via init blocks.
+
+```kotlin
+class Foo(initialCount: Int) {
+	var count = 0
+
+	fun something() {
+		count += 1
+		println("something() was called $count times")
+	}
+}
+
+val foo = Foo(0)
+
+foo.something()
+foo.something()
+foo.something()
+```
+
+- We cannot refer to **initialCount** in **`something()`** - that would result in an **unresolved reference: initialCount compiler error**.
+
+### Constants
+- As with Java, Kotlin has **`const`** keyword, which you can use to declare certain **`val`** properties as **constants**. 
+
