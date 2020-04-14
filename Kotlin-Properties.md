@@ -247,3 +247,34 @@ foo.something()
 ### Constants
 - As with Java, Kotlin has **`const`** keyword, which you can use to declare certain **`val`** properties as **constants**. 
 
+### Getting Down in the Weeds
+- In **Java**, we have fields.
+```java
+class Foo {
+	private int myField;
+}
+```
+> We make the comparison to Kotlin properties, but that is only an approximation.
+- Often times, in Java, sometimes we define `"getter"` and `"setter"` methods, and sometimes those adhere to **`"JavaBean"`** naming conventions.
+
+```java
+class Foo {
+	private int myField;
+
+	int getMyField() {
+		return myField;
+	}
+
+	void setMyField(int newValue) {
+		myField = newValue;
+	}
+}
+```
+- A Kotlin property really represents the combination of these three elements:
+   - A field.
+   - A getter function.
+   - A setter function.\
+&nbsp;
+ - It so happens that for simple properties - like those we have seen in this chapter and previously - `those three elements` have `default implementations` that are `hidden` between the simple **`var-style declaration`**.
+ - When we `read` a property's value, we really are calling a getter function that returns the value of the property's "backing field".
+ - When we `write` a property's value, we really are calling a setter function that sets the value of the backing field.
