@@ -182,6 +182,54 @@ bar.something()
 - The difference is that `bar` is **`mutable`**.
  - So while anything that bar points to cannot be garbage collected, once bar is pointing to something else (e.g., another instance of Foo), whatever bar *used* to point to can be garbage collected.
 
+#### Instance
+- Properties defined inside of a class have **`instance`** scopes.
+- Each instance of the enclosing class will have its own set of instance properties, `independent of any other instance` of that same class.
 
+```kotlin
+class Foo(val count: Int) 
+
+val instanceOne = Foo(1)
+val instanceTwo = Foo(2)
+println(instanceOne.count) 
+println(instanceTwo.count)
+```
+
+### Local
+> Any **`val`** or **`var`** within something smaller than a class is some form of local variable.
+
+#### Local to Functions
+> A **`val`** or **`var`** directly inside of a function body is local to that function:
+- Here, length is considered to be local to the **`something()`** function.
+- You would be unable to access **`length`** from other functions on Foo, let alone from outside Foo.
+
+```kotlin
+class Foo {
+	fun something(message: String) {
+		val length = message.length
+
+		println("'$message' has $length characters")
+	}
+}
+
+Foo().something()
+```
+
+### Local to Blocks/Lamdas
+> A property defined within a block or lamda (i.e., chunk of code in {}) will be local to that block or lamda.
+- Now, message is local not local to something(), but instead is local to the lamda expression supplied to **`forEach()`**.
+- You cannot access message from elsewhere within **`something()`**, let alone from other methods on **Foo** or from outside **Foo**.
+```kotlin
+class Foo {
+	fun something(messages: List<String>) {
+		messages.forEach{ message ->
+				val length = message.length
+				println("'$message' has $length charcters")
+        }
+	}
+}
+
+Foo().something(listOf("this", "is", "a", "test"))
+```
 
 
