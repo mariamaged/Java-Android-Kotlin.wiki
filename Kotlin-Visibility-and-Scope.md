@@ -46,7 +46,7 @@ class Foo {
 }
 
 val foo = Foo()
-foo.somrthing()
+foo.something()
 ```
 - This is the same as the previous snippet, except that **`something()`** is marked as private.
 - The `will not compile`, as something() is not visible to code outside of Foo:\
@@ -71,3 +71,62 @@ foo.somethingElse()
 ```
 - This works, because we are calling **`somethingElse()`**, which is **`public`** (by default).
 - While code outside of Foo cannot call **`something()`**, **`somethingElse()`** can call **`something()`**, as both of them as part of Foo.
+
+
+
+### Protected
+- The **`protected`** visibility modifier works a lot like **`private`**, but it also allows **subclasses** to access the `property` or `function`:
+```kotlin
+open class Foo {
+	protected fun something() {
+		println ("Hello, world!")
+	}
+}
+
+class Bar: Foo() {
+	fun somethingElse() {
+		something()
+	}
+}
+
+val notFoo = Bar()
+notFoo.somethingElse()
+```
+- This works, because **`somethingElse()`** is public by default, and Bar can access the the **`protected`** function inside of Foo.
+- However, code outside of Foo and Bar cannot access that protected function, and so this fails:
+
+```kotlin
+open class Foo {
+	protected fun something() {
+		println("Hello, world!")
+	}
+}
+
+class Bar: Foo() {
+	fun somethingElse() {
+		something()
+	}
+}
+
+val notFoo = Bar()
+notFoo.something()
+```
+
+### What about Top-level Functions and Properties?
+> So far, we have looked at how private and protected work with aspects of classes: (1) `properties` and (2) `functions`.
+- In case of **`protected`**, that is the only place you can use that particular visibility.
+   - **`protected `** is defined as "accessible by this class and its subclasses", so it only makes sense in the context of classes.
+   - It is also transitive.
+- In case of **`private`**, though, is not just available for aspects of classes.
+  - **Classes** themselves can be **`private`**.
+  - **Properties** and **functions** defined `outside of classes` can also be marked as **`private`**.\
+&nbsp;
+ - In these cases, the determination of what can and cannot access the private items is based on the *file*:
+    - **`private`** top-level things are visible to other things in the same Kotlin source file.
+    - **`private`** top-level things are inaccessible to other things in other Kotlin files.\
+ &nbsp;
+ - Anything left as public (the default) is accessible by other files.
+ - Anything protected is accessible only by subclasses implemented in other files.
+ - Anything marked as private is inaccessible in other files.
+
+
