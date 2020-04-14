@@ -38,11 +38,11 @@ val bar = 0 / this line does not, as it is wrapped in a comment.
 	        /*
 	          down!
              */
+            */
+           */
           */
-        */
-       */
-	  */
-    */  
+         */
+        */  
 ```
 
 ## Introducing KDoc
