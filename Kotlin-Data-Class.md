@@ -68,3 +68,48 @@ public final class Animal {
 }
 ```
 
+- **Note 1:** If you implement these methods yourself in your data class, Kotlin will assume that you know what you are doing.
+- **Note 2:** If your data class extends from other class, Kotlin will skip any of those functions that the class implements and marks as final.
+
+### copy()
+> Kotlin also generates a **`copy()`** function.
+- As the name suggests, this creates a copy of an instance of your data class.
+- However, what the function really does is:
+   - Accept all of the properties as function parameters.
+   - Defaulted to the current values from the instance.
+- This allows you to `selectively override values` in the copy, which is a great place to use **`named parameters`**.
+- So, out second Animal copied the species but has a different **`ageInYears`**, courtesy of the value we provided to **`copy()`**.
+
+```kotlin
+data class Animal(val species: String, val ageInYears: Float)
+
+val critter = Animal("frog", 3.14F)
+val youngerCriter = critter.copy(ageInYears = 0.1F)
+
+println(youngerCritter) // Prints Animal(species=frog, ageInYears=0.1)
+```
+
+### What You Lose
+- You cannot subclasses of data classes.
+- A **data class** cannot be marked with **open** to allow it to be extended.\
+&nbsp;
+ - If subclasses were allowed, it is possible that subclasses would change the class definitions in ways that might make the code-generated **`equals()`** and other methods be invalid.\
+ &nbsp;
+ - A **side effect** of the no-subclasses limitation is that data classes cannot be **abstract**.
+
+### Data Classes With Other Properties
+- You are welcome to have other properties in your data classes, beyond those in the constructor.
+- However, code generated functions, like **`equals()`** and **`copy()`** will ignore these properties.
+- Those functions only incorporate the properties defined in the primary constructor.
+- Sometimes,
+  - `This can be a feature:` you might want some properties to be ignore for **`equals()`** and **`hashCode()`**.
+  - `This can be a bug:` you might not realize that **`copy()`** only copies a subset of your properties.
+
+```kotlin
+data class Animal(val species: String, val ageInYears: Float) {
+	var is Friendly = true
+	var isHungry = true
+	val is CommonlySeenFlyingInTornados = false
+}
+```
+
