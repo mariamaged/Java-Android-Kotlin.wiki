@@ -41,4 +41,106 @@
 - Here, **`doSomething()`**, **`doTheNextThing()`**, and **`doSomethingElse()`** might all arrange to do work on `background threads`, calling `methods` on the `callbacks` when that work completes.\
 &nbsp;
 
+![enter image description here](https://lh3.googleusercontent.com/SbpJA5xgkc0nW-HxFMA0wVlR1voW447SnxDfYRwBf7YbwLF1kS52AdbSXLkbqKxIHXNJXaEZb0-F)\
+&nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/VNlUNNteWF5fLqNAcqksUfwrH12-GiJFiHwfj-cMW8LbuTi30-bdMt72G-BT5Erh41Ewduq4a3O0)
+
+
+### What Would be Slick
+> The ugliness comes from the challenges in following the execution flow through layers upon layers of callbacks.
+- **Ideally**, the *syntax* for our code would *not* be *inextricably tied* to the *threading model* of our code.\
+&nbsp;
+ - If **`doSomething()`**, **`doTheNextThing()`**, and **`doSomethingELse()`** could all do their work on the current thread, we could have something more like this:
+
+#### Java
+```java
+doSomething();
+
+try {
+	String result = doSomethingElse(doTheNextThing());
+
+	// TODO
+}
+catch(Throwable t) {
+	// TODO
+}
+```
+#### Kotlin
+```kotlin
+doSomething()
+
+try {
+	val result = doSomethingElse(doTheNextThing())
+
+	// TODO
+}
+catch(t: Throwable) {
+	// TODO
+}
+```
+- What we want is to be able to do something like this, while still allowing those functions to do their work on other threads.
+
+### Actual Coroutine Syntax
+> As it turns out, coroutines does just that.
+- If **`doSomething()`**, **`doTheNextThing()`**, and **`doTheNextThing()`** all employ coroutines, our code invoking those functions could look something like this:
+
+```kotlin
+someCoroutineScope.launch {
+	doSomething()
+
+	try {
+		val result = doSomethingElse(doTheNextThing())
+	 
+		// TODO
+	}
+	catch(t: Throwable) {
+		// TODO
+	}
+}
+```
+
+### Key Pieces of Coroutines
+> Let's look at the following use of coroutines:
+
+```kotlin
+import kotlinx.coroutines.*
+
+fun main() {
+	GlobalScope.launch(Dispatchers.Main) {
+		println("This is executed bnefore the delay")
+		stallFoTime()
+		println("This is executed after the delay")
+	}
+	println("This is executed immediately")
+}
+
+suspend fun stallFortime() {
+	WithContext(Dispatchers.Default) {
+		delay(2000L)
+	}
+}
+```
+- If you run this, you will see:
+   - "This is executed immediately".
+   - "This is executed before the delay".
+   - "This is executed after the delay." *after a two-second delay*.
+
+### The Dependencies
+> While one element of coroutines (the **suspend** keyword) ios part of the language, the rest comes from libraries.
+
+- You will need to add these libraries to your project in order to be able to use coroutines.
+- Exactly *how* you add these libraries will depend a lot on your project type and the build system that you are using:
+    - This book will focus on projects built using **`Gradle`**.
+       - Such as Android projects in Android Studio.
+       - Kotlin/ Multiplatform projects in Intellij IDEA.
+- This book focuses mostly on version `1.2.2` and `1.3- RC` of these dependencies.
+
+#### Kotlin/JVM and Android
+- For an **`Android project`**, you would want to add a dependency on **org.jetbrains.kotlinx:kotlinx-coroutines-android**.
+- This has `transitive dependencies`:
+    -  To pull in the core coroutine code.
+    - Plus it has Android-specific elements.\
+ &nbsp;
+ - If you are using **Kotlin/JVM** for ordinary Java code, though, the Android code, though, the Android code is of no use to you.
+ - Instead, add a depedency on **org.jetbrains.kotlinx:kotlinx-coroutines-core**.
