@@ -145,3 +145,62 @@ class Thingy {
 
 Thingy.doSomething(Thingy())
 ```
+
+
+## Nested Objects
+> A companion object is just a specialized case of nested objects, where we have **"singletons"** declared inside of a class.
+
+#### Object Expressions
+- Frequently, we need to:
+    - Pass an instance of an object to some function.
+    - Where we need a tailored instance of the desired class.
+    - With custom functionality.\
+ &nbsp;
+ - In Java, this is where the **"anonymous inner class"** comes into play.
+ - To find out when the UI element (a View) gets clicked, we can call **`setOnClickListener()`**, providing an **`implementation`** of an **`OnClickListener interface`**.
+ - Rather than create a standalone class, though, we use anonymous inner class syntax to:
+    - Create a class.
+    - And a single instance of that class.
+
+```kotlin
+void clickyClickyClicky(View view) {
+	view.setOnClickListener(new OnClickListener() {
+		@Override
+		public void onClick(View v) {
+			// TODO something useful.
+		}
+	});
+}
+```
+
+- The Kotlin equivalent of this syntax is the **"object expression"**.
+
+### Basic Declaration
+- The Kotlin equivalent of the **View** and **OnClickListener** from above might look like this.
+- Technically, in Android, **`OnClickListener`** is a **`nested interface`** inside of **View**.
+```kotlin
+interface OnClickListener {
+	fun onClick(v: View)
+}
+
+class View {
+	fun setOnClickListener(listener: OnClickListener) {
+		// TODO something with this.
+	}
+}
+```
+- When we want to call **`setOnClickListener()`**, we could create a **`standalone class`** that implements the **OnClickListener** interface.
+- Or, we could use an `object expression instead`.
+   1. The `object keyword` indicates that we are creating a single object.
+   2. The `: onClickListener` indicates that this object will implement the onClickListener interface.
+```kotlin
+fun clickyClickClicky(view: View) {
+	view.setOnClickListener(object: OnClickListener {
+		override fun onClick(v: View) {
+			// TODO something useful.
+	}
+})
+}
+```
+
+
