@@ -109,7 +109,7 @@ import kotlinx.coroutines.*
 fun main() {
 	GlobalScope.launch(Dispatchers.Main) {
 		println("This is executed bnefore the delay")
-		stallFoTime()
+		stallForTime()
 		println("This is executed after the delay")
 	}
 	println("This is executed immediately")
@@ -142,5 +142,61 @@ suspend fun stallFortime() {
     -  To pull in the core coroutine code.
     - Plus it has Android-specific elements.\
  &nbsp;
- - If you are using **Kotlin/JVM** for ordinary Java code, though, the Android code, though, the Android code is of no use to you.
+ - If you are using **Kotlin/JVM** for ordinary Java code, though, the Android code, though, is of no use to you.
  - Instead, add a depedency on **org.jetbrains.kotlinx:kotlinx-coroutines-core**.
+
+#### Kotlin/JS
+- You would want to add a dependency on **org.jetbrains.kotlinx:kotlinx-coroutines-core-js**.\
+&nbsp;
+ - Overall, Kotlin/JS has the `least support` for coroutines among the major Kotlin variants.
+ - Mostly, that is because JavaScript itself does not offer first-class threads, but instead relies on **`Promise`**, **`web workers`**, and **`similar structures`**.
+
+
+#### Kotlin/Native
+- You would want to add a dependency on **org.jetbrains.kotlinx:kotlinx-coroutines-core-native**.\
+&nbsp;
+- Coroutines support for **`Kotlin/Native`**, right now, is `roughly on par` with that of Kotlin/JS.
+
+#### Kotlin/Common
+ -  In a Kotlin/Multiplatform project, you can depend upon **org.jetbrains.kotlinx:kotlinx-coroutines-core-common** in any **`modules`** that are adhering to the Kotlin/Common subset.
+
+## The Scope
+> All coroutine work is managed by a **CoroutineScope**.
+
+- In the sample code, we are using **GlobalScope**, which is a **global instance** of a CoroutineScope.\
+&nbsp;
+ - Primarily, a **CoroutineScope** is responsible for:
+    - Canceling and cleaning up coroutines when the CoroutineScope is no longer needed.
+- **GlobalScope** will set up to support the longest practical lifetime: the `lifetime of the process` that is running the Kotlin code.\
+&nbsp;
+- However, while **GlobalScope** is reasonable for book samples like this, more often you still want to use a scope that is a bit smaller.
+> For example, if you are using coroutines in an Android app.
+>  - And you are doing `I/O` to populate a `UI`.
+>  - If the user navigates away from the `activity` or `fragment`, you may no longer need that coroutine to be doing its work.
+>  - This is why Android, through the Jetpack, offers a range of **CoroutineScope** implementations that will clean up coroutines when they are no longer useful.
+
+## The Builder
+- The `launch()` function that we are calling on GlobalScope is a `coroutine builder`.
+- Coroutine builder functions take a `lamda expression` and consider it to be the `actual work` to be performed by the coroutine.
+
+## The Dispatcher 
+- Part of the **`configuration`** that you can provide to a coroutine builder is a dispatcher.
+  - This indicates what **`thread pool (or similar structure)`** `should be used` for executing the code inside of a coroutine.\
+&nbsp;
+ - Our code snippet refers to two of these:
+    - **Dispatchers.Default** represents a stock pool of threads, useful for general-purpose background work.
+    - **Dispatchers.Main** is a dispatcher that is associated with the "main" thread of the environment, such as Android's main application thread.\
+&nbsp;
+ - By default, a coroutine builder will use **Dispatchers.Default**, though that default can be overriden in different circumstances, such as different implementations of CoroutineScope.
+
+## The suspend Function 
+> The coroutine builders set up blocks of code to be executed by certain thread pools.
+
+- `Java developers` might draw an analogy to handing a **Runnable** over to some **Executor**.
+- For Dispatchers.Main, `Android developers` might draw an analogy to handing a **Runnable** over to **post()** on **View** or **runOnUiThread()** on **Activity**, to have the runnable code be executed on that thread.
+
+> However, those analogies are not quite complete.
+- In the **Runnable** scenarios, the unit of work for the designated thread (or thread pool) is the Runnable itself.
+- Once the thread starts executing the code in that Runnable, that thread `is now occupied`.
+- So, if elsewhere we try handing other Runnable objects over, those will wait until the first Runnable is complete.
+
