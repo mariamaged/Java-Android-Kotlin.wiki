@@ -108,7 +108,7 @@ import kotlinx.coroutines.*
 
 fun main() {
 	GlobalScope.launch(Dispatchers.Main) {
-		println("This is executed bnefore the delay")
+		println("This is executed before the delay")
 		stallForTime()
 		println("This is executed after the delay")
 	}
@@ -116,7 +116,7 @@ fun main() {
 }
 
 suspend fun stallFortime() {
-	WithContext(Dispatchers.Default) {
+	withContext(Dispatchers.Default) {
 		delay(2000L)
 	}
 }
@@ -198,5 +198,63 @@ suspend fun stallFortime() {
 > However, those analogies are not quite complete.
 - In the **Runnable** scenarios, the unit of work for the designated thread (or thread pool) is the Runnable itself.
 - Once the thread starts executing the code in that Runnable, that thread `is now occupied`.
-- So, if elsewhere we try handing other Runnable objects over, those will wait until the first Runnable is complete.
+- So, if elsewhere we try handing other Runnable objects over, those will wait until the first Runnable is complete.\
+&nbsp;
+ - In Kotlin, though, we can mark functions with the **suspend** keyword.
+ - This tells the coroutines system that it is OK to `suspend execution` of the current block of code *and to be feel free to run other code from another coroutine builder* if there is any such code to run.
+
+> Our **`stallForTime()`** function has the suspend keyword.
+- So, when Kotlin starts executing the code that we provided to **`launch()`**, when it comes time to call **`stallForTime()`**, Kotlin could elect to execute `other coroutines` scheduled for **Dispatchers.main**.
+- However, Kotlin will not execute the **`println()`** statement on the line after the **`stallForTime()`** until **`stallForTime()`** returns.
+
+#### suspend function
+- Any function marked with suspend needs to be called either:
+    1. From inside a coroutine builder.
+    2. From another function marked with the `suspend` keyword.
+1. **stallForTime()** is OK, because we are calling it from code being executed by coroutine builder. [launch()].
+2. **delay()** is also OK, because stallForTime() has the suspend keyword, so it is safe to call suspend functions like delay() from within stallForTime().
+
+> delay() delays for the requested number of milliseconds.
+## The Context
+> The dispatcher that we provide to a coroutine builder is part of a CoroutineContext.
+-  **CoroutineContext:** provides a context for executing a coroutine.
+   - The dispatcher is also part of that context, but there are elements of a CoroutineContext, such as a **Job**.
+
+### withContext()
+ - The **`withContext()`** `global function` is a `suspend function`, so it can only be executed from inside of another `suspend function` or from inside of a code block executed by a `coroutine builder`.\
+&nbsp;
+- `withContext()` takes a different block of code and executes it with a modified **`CoroutineContext`**.\
+&nbsp;
+- On our snippet, we use **`withContext()`** to switch to a different thread pool.
+   1. Our coroutine starts executing on the main application thread (`Dispatchers.Main`).
+   2. In stalllForTime(), though, we execute our delay() call on `Dipatchers.Default`, a courtesy to the withContext() call.
+   3. withContext() will block until the code completes, but since it is a suspend function, Kotlin could start work on some other Dispatchers.Main coroutine while waiting for our withContext() call to end.
+
+## Suspending main()
+> You do not need **`GlobalScope.launch()`** inside your main() function.
+
+> Instead, you can just put the suspend keyword on main() itself.
+
+> Now, you can call other suspend functions from main() without having to fuss with the GlobalScope or some other coroutine scope.
+- Little production is used directly from a main() function.
+- And your choice of Coroutine scope and Coroutine builder are fairly important concepts.
+
+```kotlin
+import kotlinx.coroutines.*
+
+suspend fun main() {
+	println("This is executed before the delay")
+	stallForTime()
+	println("This is executed after the delay")
+}
+
+suspend fun stallForTime() {
+	withContext(Dispatchers.Default) {
+		delay(2000L)
+	}
+}
+```
+
+
+
 
