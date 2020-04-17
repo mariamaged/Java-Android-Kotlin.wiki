@@ -255,6 +255,78 @@ suspend fun stallForTime() {
 }
 ```
 
+## The Timeline for Events
+### Sequential Statements
+- One coroutine.
+- It triggers two delay() calls (by way of two stallForTime() calls).
+```kotlin
+import kotlinx.coroutines.*
 
+fun main() {
+	GlobalScope.launch(Dispatchers.Main) {
+		println("This is executed before the first delay.")
+		stallForTime()
+		println("This is executed after the first delay.")
+		println("This is executed before the second delay.")
+		stallForTime()
+		println("This is executed after the second delay.")	
+	}
+	println("This is executed immediately.")
+}
 
+suspend fun stallForTime() {
+	withContext(Dispatchers.Default) {
+		delay(2000L)
+	}
+}
+```
 
+```kotlin
+This is executed immediately 
+This is executed before the first delay 
+This is executed after the first delay 
+This is executed before the second delay 
+This is executed after the second delay
+```
+
+## Parallel Coroutines
+> Now, let's divide the work into two separate coroutines, though both are tied to **Dispatchers.Main**.
+- We enqueue two coroutines.\
+&nbsp;
+- Kotlin starts executing the first one, but when it hits the **`stallForTime()`** call, it knows that it can suspend execution of that first coroutine, so Kotlin just waits for our first **`stallForTime()`** call to complete before proceeding.
+- Now, though, we have `two coroutines`, so when Kotlin encounters our first **`stallForTime()`**, Kotlin can *start executing the second coroutine*, even though both coroutines are tied to the same thread (Dispatchers.Main).\
+&nbsp;
+- So, Kotlin runs the first **`println()`** from the second coroutine, then hits the **`stallForTime()`**.
+- At this point, `Kotlin has unblocked coroutine to run`, so it waits for one of the suspend functions to complete.
+- It can then resume execution of that coroutine.
+```kotlin
+import kotlinx.coroutines.*
+
+fun main() {
+	GlobalScope.launch(Dispatchers.Main) {
+		println("This is executed before the first delay.")
+		stallForTime()
+		println("This is executed after the first delay")
+	}
+
+	GlobalScope.launch(Dispatchers.Main) {
+		println("This is executed before the second delay.")
+		stallForTime()
+		println("This is executed after the second delay.")
+	}
+	println("This is executed immediately.")
+}
+	suspend fun stallForTime() {
+		withContext(Dispatchers.Default) {
+			delay(2000L)
+     }
+}
+```
+
+```kotlin
+This is executed immediately 
+This is executed before the first delay 
+This is executed before the second delay 
+This is executed after the first delay 
+This is executed after the second delay
+```
