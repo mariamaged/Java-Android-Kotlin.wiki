@@ -371,3 +371,46 @@ suspend fun stallForTime() {
 > So, our code will wind up printing 100 "before delay" messages before printing any of the "after delay" messages.
 
 > As we should be able to print 100 messages before the first two-second delay expires. 
+
+## The History of Coroutines
+> While Kotlin may be the most popular use of coroutines today, coroutines themselves have been around as programming construct for quite some time.
+
+- They fell out of favor for much of that time, though in favor of a **`thread-based concurrency model`**.
+- All of this comes back to **"multi-tasking"**.
+
+### Preemptive and Cooperative
+> The original use of the term "multitasking" in programming was in regards to how programs would appear to perform multiple things ("tasks") at once.
+- Two major approaches for multitasking evolved:
+  - **Cooperative**.
+  - **Preemptive**.
+
+##### Preemptive
+> Most modern programmers think in terms of preemptive multitasking, as it is the form of multitasking offered by `processes` and `threads`.
+- Here, the code that implements a task is oblivious (mostly) to the fact that there is any sort of multitasking going on.
+- Instead, arranging to have tasks run or not is a **`function`** of the **operating system**.
+- The OS schedules processes and threads to run on **CPU cores**, and the OS switches cores to different processes and threads to ensure that everything that is supposed to be executing gets a chance to do a little bit of work every so often.
+
+##### Cooperative
+- Here, code needs to explicitly **"yield"**.
+   - And indicate that if there is `some other task needing CPU time`, this would be a `good point` in which to switch to that task.
+&nbsp;
+- Some framework - whether (1) `part of an OS` or (2) `within an individual process` - can then switch between tasks at their yield points.
+  - **16-bit Windows programs** and the **original MAC OS** used cooperative multitasking at their core.\
+&nbsp;
+- Most often nowadays, cooperative multitasking is handled by some framework inside of an process.
+- The OS itself uses preemptive multitasking, to help manage `misbehaving processes`.
+  - Within a process, cooperative multitasking might be used.
+> For example, **32-bit Windows** moved to a preemptive multitasking approach overall, but added **fibers** as a **cooperative multitasking option** that could be used within a process.
+
+### The Concept of Coroutines
+> Coroutines originated as the main vehicle for cooperative multitasking.
+
+- Classic implementations of coroutines might literally use the keyword **yield** .
+   - Or statement to indicate "this is a good time to switch to some other coroutine, if needed".
+- In Kotlin's coroutines, mostly that is handled by calling a **suspend** function.\
+&nbsp;
+ - Coroutines, as with any form of cooperative multitasking, requires **`cooperation`**.
+ - If a coroutine does not yield, then other coroutines cannot run during that period of time.
+ - This makes coroutines a poor choice of concurrent model between apps, as each app's developers have a tendency to think that their app is more important than is any other app.
+ - However,  *`with an app`*, developers have to cooperate if their coroutines misbehave otherwise, lest their app crash or encounter other sorts of bugs.
+> Kotlin's cooroutines are purely an in-app solution for concurrency, and Kotlin relies upon the OS and its preemptive multitasking (processes and threads) for helping to mediate CPU access between several apps.
