@@ -330,3 +330,44 @@ This is executed before the second delay
 This is executed after the first delay 
 This is executed after the second delay
 ```
+
+## Cheap, Compared to Threads
+> In thread-centric programming, we worry about creating too many threads.
+1. Each thread consumes a chunk of **`heap space`**.
+2. Plus, **`context-switching`** between threads consumes **`CPU time`** on top of the actual code execution.
+    - This is why we have **`scaling algorithms`** for sizing thread pools. 
+    - (e.g., twice the number of CPU cores, plus one).\
+&nbsp;
+ - However, in Kotlin, coroutines do not declare what *thread* they run on.
+    - They declare what dispatcher they run on.
+  - The dispatcher determines the **`threading rules`**, which can be:
+     - A single thread.
+     - Or a constrained thread pool.
+
+```kotlin
+import kotlinx.coroutines.*
+
+fun main() {
+	for(i in 1..100) {
+		GlobalScope.launch(Dispatchers.Main) {
+			println("This is executed before delay $i")
+			stallForTime()
+			println("This is executed after delay $i")
+		}
+	}
+}
+
+suspend fun stallForTime() {
+	withContext(Dispatchers.Default) {
+		delay(2000L)
+	}
+}
+```
+- Here, we execute `100 coroutines`, each delaying for `two seconds`.
+- If we were using threads for each of those blocks, we would have `100 threads`, which is far too many.
+- Instead, we have as many threads as **`Dispatchers.Main`** uses, and Dispatchers.Main uses only `one thread`.
+- Yet, we can do work on the coroutines somewhat in parallel, with Kotlin switching between them when it encounters **suspend** functions.
+
+> So, our code will wind up printing 100 "before delay" messages before printing any of the "after delay" messages.
+
+> As we should be able to print 100 messages before the first two-second delay expires. 
