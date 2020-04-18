@@ -42,3 +42,61 @@
 - Channels are part of the current stable version of Kotlin.
 - Flows, though, are still in pre-release state.
   - You will need a pre-release version of **`1.3.0`** of the coroutine dependencies, such as **`1.3.0-RC`**, to have access to flows.
+
+### Flow Basics
+- A **Flow** in Kotlin is represented by a Flow object.
+- A **Channel** is represented by a Channel object.\
+&nbsp;
+- One way to create a Flow is to use the **`flow()`** top-level function.
+- **`flow()`** is fairly simple:
+   - You supply a lamda expression.
+   - That expression calls **`emit()`** for each item that you want to publish on the stream.\
+&nbsp;
+- One typical way to consume a Flow is to call **`collect()`** on it.
+- **`collect()`** is fairly simple:
+     - You supply a lamda expression.
+     - It is passed each item that the Flow emits onto its stream.
+     - collect() is a suspend function, and so we need to call it from inside of another suspend function or from a coroutine builder like launch().\
+ &nbsp;
+  - **`emit()`** is a suspend function. 
+     - **`flow()`** sets up a coroutine for you to use, so you do not need to worry about doing that yourself. But it does mean that **`emit()`** might trigger a switch to another coroutine, and that **`emit()`** might block for a bit.\
+&nbsp;
+ - When you exit the lamda expression, the flow is considered to be closed.
+- Then, inside of a launched coroutine, we call **`collect()`** on that Flow, printing each number.
+
+```kotlin
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlin.random.Random
+
+fun main() {
+	GlobalScope.launch(Dispatchers.Main) {
+		randomPercentages(10, 20).collect { println(it) }
+		println("Thats all folks!")
+	}
+
+	println("...and we're off!")
+}
+
+fun randomPercentages(count: Int, delayMs: Long) = flow {
+	for(i in 0 until count) {
+		delay(delayMs)
+		emit(Random.nextInt(1, 100))
+	}
+}
+```
+
+```kotlin
+...and we're off! 
+41
+29
+6
+98
+49
+91
+15
+62
+40
+76
+That's all folks!
+```
