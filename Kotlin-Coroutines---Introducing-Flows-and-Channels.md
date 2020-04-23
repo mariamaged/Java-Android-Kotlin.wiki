@@ -160,11 +160,11 @@ import kotlin.random.Random
   
 fun main() {  
     GlobalScope.launch(Dispatchers.Main) {  
-		 val channel = randomPercentages1(10, 500)  
+	 val channel = randomPercentages1(10, 500)  
          delay(1000L)  
   
         channel.consumeEach { println(it) }  
-	    println("That's all folks!")  
+	println("That's all folks!")  
     }  
     println("... and we are off!")  
 }  
