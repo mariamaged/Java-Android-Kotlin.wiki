@@ -25,7 +25,7 @@ import kotlinx.coroutines.*
   
 fun main() {  
     GlobalScope.launch(Dispatchers.Main) {  
-	println("This is executed before the delay.")  
+		println("This is executed before the delay.")  
         stallForTime()  
         println("This is executed after the delay.")  
     }  
@@ -58,11 +58,11 @@ fun main() {
     GlobalScope.launch(Dispatchers.Main) {  
 	  val deferred = GlobalScope.async(Dispatchers.Default) {  
 			delay(2000L)  
-          println("This is executed after the delay.")  
-          1337  
+            println("This is executed after the delay.")  
+            1337  
   }  
-
-     println("This is executed after calling async().")  
+  
+	 println("This is executed after calling async().")  
      val result = deferred.await()  
      println("This is the result: $result")  
     }  
@@ -110,3 +110,48 @@ This is the result: 1337
 ### withContext()
 > The `withContext()` function literally creates a new CoroutineContext to govern the code supplied in the lamda expression.
 - The **CoroutineScope** is an element of a **CoroutineContext**, and **`withContext()`** creates a new CoroutineScope for its new CoroutineContext.
+```kotlin
+import kotlinx.coroutines.*  
+  
+fun main() {  
+    GlobalScope.launch(Dispatchers.Main) {  
+		println("This is executed before the delay.")  
+        stallForTime()  
+        println("This is executed after the delay.")  
+    }  
+    println("This is executed immediately.")  
+}  
+private suspend fun stallForTime() {  
+    withContext(Dispatchers.Default) {  
+    delay(1000L)  
+    }  
+}
+```
+> GlobalScope is a CoroutineScope.
+
+> launch() creates another CoroutineScope.
+
+> withContext() creates yet another CoroutineScope. 
+
+> They are all nested, to support "structured concurrency".
+
+### coroutineScope()
+- withContext() usually is used to changed the dispatcher, to have some code execute on `some other thread pool`.\
+&nbsp;
+- If you want a new CoroutineScope for structured concurrency, you can use coroutineScope() and keep your `current dispatcher`.
+
+### supervisorScope()
+- The default behaviour of a CoroutineScope is if **`one coroutine fails with an exception`**, the scope cancels all coroutines in the scope.
+> Frequently, this is what we want.
+> - If we are doing N coroutines.
+>  - And need the results of all N of them to proceed.
+> -  As soon as one crashes, we know that we do not need to waste the time of doing the rest of work.
+
+> However, sometimes, that is not what we want to do.
+> - For example, suppose that we are uploading N images to a server.
+> - Just because one image upload fails does not necessarily mean that we want to abandon uploading the remaining images.
+> - Instead, we might want to complete the rest of the uploads, then find out about the failures and handle them in some way.
+
+- supervisorScope() is very similar to coroutineScope(), except that it skips the default failure rule.
+- The failure of one coroutine due to an exception has no impact on the other coroutines executed by this scope.
+- Instead there are ways that you can set up your own rule for how to deal with such failures.
