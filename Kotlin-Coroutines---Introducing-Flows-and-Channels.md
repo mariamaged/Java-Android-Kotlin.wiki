@@ -41,7 +41,7 @@
 ## Dependencies
 - Channels are part of the current stable version of Kotlin.
 - Flows, though, are still in pre-release state.
-  - You will need a pre-release version of **`1.3.0`** of the coroutine dependencies, such as **`1.3.0-RC`**, to have access to flows.
+  - You will need a `pre-release version` of **`1.3.0`** of the `coroutine dependencies`, such as **`1.3.0-RC`**, to have access to flows.
 
 ### Flow Basics
 - A **Flow** in Kotlin is represented by a Flow object.
@@ -58,7 +58,8 @@
      - It is passed each item that the Flow emits onto its stream.
      - collect() is a suspend function, and so we need to call it from inside of another suspend function or from a coroutine builder like launch().\
  &nbsp;
-  - **`emit()`** is a suspend function. 
+- **`emit()`** is fairly simple:
+     - It  is a suspend function. 
      - **`flow()`** sets up a coroutine for you to use, so you do not need to worry about doing that yourself. But it does mean that **`emit()`** might trigger a switch to another coroutine, and that **`emit()`** might block for a bit.\
 &nbsp;
  - When you exit the lamda expression, the flow is considered to be closed.
@@ -100,3 +101,86 @@ fun randomPercentages(count: Int, delayMs: Long) = flow {
 76
 That's all folks!
 ```
+
+## Channel Basics
+```kotlin
+import kotlinx.coroutines.*    
+import kotlinx.coroutines.channels.*  
+import kotlin.random.Random  
+  
+fun main() {  
+    GlobalScope.launch(Dispatchers.Main) {  
+	  randomPercentages(10, 200).consumeEach { println(it) }  
+	  println("That's all folks!")  
+    }  
+  
+  println("... and we are off!")  
+}  
+  
+fun CoroutineScope.randomPercentages(count: Int, delayMs: Long) = produce {  
+  for (i in 0 until count) {  
+        delay(delayMs)  
+        send(Random.nextInt(1, 100))  
+    }  
+}
+```
+> This is the same pattern that we used above for a **Flow**.
+
+- There are a few differences:
+   1. We use **`produce()`** instead of **`flow`**.
+       - Like flow(), produce() takes a lamda expression.
+       - When that expression completes, the channel will be closed.
+       - However, whereas Flow is a top-level function, produce() is defined on **CoroutineScope**.
+       - One convention for this is to to put produce() in an **extension function** for CoroutineScope, then call that function from inside the coroutine builder.
+    2. We use **`send()`** rather than **`emit()`** to put a value onto the channel's stream.
+    3. We use **`consumeEach()`** rather than **`collect()`** to receive the values from the channel.
+        - Like collect(), consumeEach() is a suspend function and needs to be called from within  another suspend function or from within a coroutine builder like launch().
+
+
+```kotlin
+...and we're off! 
+69 
+18 
+21 
+51 
+74 
+60 
+57 
+14 
+49
+12 
+That's all folks!
+```
+
+## Hot and Cold Impacts
+```kotlin
+import kotlinx.coroutines.*  
+import kotlinx.coroutines.channels.*  
+import kotlin.random.Random  
+  
+fun main() {  
+    GlobalScope.launch(Dispatchers.Main) {  
+		 val channel = randomPercentages1(10, 500)  
+         delay(1000L)  
+  
+        channel.consumeEach { println(it) }  
+	    println("That's all folks!")  
+    }  
+    println("... and we are off!")  
+}  
+  
+fun CoroutineScope.randomPercentages1(count: Int, delayMs: Long) = produce {  
+  for (i in 0 until count) {  
+        delay(delayMs)  
+        offer(Random.nextInt(1, 100))  
+    }  
+}
+```
+- **`send()`** on a **Channel**, like **`emit`** on a **Flow**, is a **`blocking call`**.
+  - It will not return until something is in position to receive the item that we are placing on the stream.
+- **Channel**, though, also has **`offer()`**.
+   - **`offer()`** will try to put the item on the stream, but if it cannot, it does not block.
+   - Here, our consumer code delays a bit before calling consumeEach.
+   - With a send() based channel, or with a Flow, we still wind up getting all 10 items, despite the delay, because send() and emit() `can block until something can receive their items`.
+   - In this case, though, we are using offer(), so a few of the items will be dropped because nobody is consuming when we make our offer.
+   - As a result, we wind up with six or so items in our output, rather than the full set of 10.
