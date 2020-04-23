@@ -115,7 +115,7 @@ import kotlinx.coroutines.*
   
 fun main() {  
     GlobalScope.launch(Dispatchers.Main) {  
-		println("This is executed before the delay.")  
+	println("This is executed before the delay.")  
         stallForTime()  
         println("This is executed after the delay.")  
     }  
