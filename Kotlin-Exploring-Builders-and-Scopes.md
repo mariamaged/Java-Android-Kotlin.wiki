@@ -25,7 +25,7 @@ import kotlinx.coroutines.*
   
 fun main() {  
     GlobalScope.launch(Dispatchers.Main) {  
-		println("This is executed before the delay.")  
+	println("This is executed before the delay.")  
         stallForTime()  
         println("This is executed after the delay.")  
     }  
@@ -58,11 +58,11 @@ fun main() {
     GlobalScope.launch(Dispatchers.Main) {  
 	  val deferred = GlobalScope.async(Dispatchers.Default) {  
 			delay(2000L)  
-            println("This is executed after the delay.")  
-            1337  
+          println("This is executed after the delay.")  
+          1337  
   }  
-  
-	 println("This is executed after calling async().")  
+
+     println("This is executed after calling async().")  
      val result = deferred.await()  
      println("This is the result: $result")  
     }  
