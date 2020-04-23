@@ -25,7 +25,7 @@ import kotlinx.coroutines.*
   
 fun main() {  
     GlobalScope.launch(Dispatchers.Main) {  
-		println("This is executed before the delay.")  
+	println("This is executed before the delay.")  
         stallForTime()  
         println("This is executed after the delay.")  
     }  
@@ -58,11 +58,11 @@ fun main() {
     GlobalScope.launch(Dispatchers.Main) {  
 	  val deferred = GlobalScope.async(Dispatchers.Default) {  
 			delay(2000L)  
-            println("This is executed after the delay.")  
-            1337  
+          println("This is executed after the delay.")  
+          1337  
   }  
   
-	 println("This is executed after calling async().")  
+     println("This is executed after calling async().")  
      val result = deferred.await()  
      println("This is the result: $result")  
     }  
@@ -144,7 +144,7 @@ private suspend fun stallForTime() {
 - The default behaviour of a CoroutineScope is if **`one coroutine fails with an exception`**, the scope cancels all coroutines in the scope.
 > Frequently, this is what we want.
 > - If we are doing N coroutines.
->  - And need the results of all N of them to proceed.
+> - And need the results of all N of them to proceed.
 > -  As soon as one crashes, we know that we do not need to waste the time of doing the rest of work.
 
 > However, sometimes, that is not what we want to do.
