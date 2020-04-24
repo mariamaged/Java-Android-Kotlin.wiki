@@ -1,12 +1,12 @@
 # Android Architecture - Room
-> Google describes Room as providing an `abstraction layer` over `SQLite` to allow `fluent database access` while harnessing the full power of SQLite.
+> Google describes Room as providing an `abstraction layer` over `SQLite` to allow `fluent database access` while harnessing the `full power` of SQLite.
 
 - In other words, Room aims to make your use of SQLite easier.
    - Through a lightweight **`annotation-based implementation`** of **`object-relational mapping (ORM) engine`**.
-- All material is based on `1.0.0` of Room.
+- All material is based on version `1.0.0` of Room.
 
 ## Wrenching Relations into Objects
-> If you have worked with a relational database - like SQLite - from an `object-oriented language` like **Java** - undoubtedly you have encountered the **`object-relational impedence mismatch`**.
+> If you have worked with a relational database - like SQLite - from an `object-oriented language` like **Java** or **Kotlin** - undoubtedly you have encountered the **`object-relational impedence mismatch`** - which is a very fancy way of saying "it's a pain getting stuff into and out of the database".
 
 ![enter image description here](https://lh3.googleusercontent.com/1XkAHwrCfJBfqS9aKpw0IEkBRXH5zz38WHmykmId2Rhid4FE-9uMBxbvQf4g5X73EGT4-vqqCFXr)\
 &nbsp;
@@ -16,9 +16,10 @@
     - **`ContentValues`** objects to represent data to be inserted or updated.
  - While **`Cursor`** and **`ContentValues`** are objects, the are fairly `generic`, much in the way that a `HashMap` or `ArrayList` is `generic`.
  - In particular, neither **`Cursor`** and **`ContentValues`** has any of our business logic.
+ - We have to somehow either wrap that around those objects or convert between these objects and some of ours.
 
 #### ORMs
-- A typical ORM works off of Java code and either:
+- A typical ORM works off of Java or Kotlin code and either:
     - Generates a suitable database structure.
     - Works with you to identify how the Java classes should map to some existing table structure.\
 &nbsp;
@@ -26,15 +27,29 @@
  - However, Hibernate was developed with `server-side Java` in mind and is not well-suited for slim platforms like `Android devices`.\
  &nbsp;
   - However, a vast roaster of Android ORMs have been created over the years to try to fill that gap:
+     - **SQLDelight**.
      - **DBFlow**.
      - **greenDAO**.
      - **OrmLite**.
      - **Sugar ORM**.
 
 ### Room Requirements
+##### Java Project
 > To use the Room, you need two dependencies in your module's `build.gradle`.
    1. The **`runtime library version`**, using the standard **`implementation`** directive.
-   2. An annotation processor, using the **`annotationProcessor`** derivative.
+   2. An **`annotation processor`**, using the **`annotationProcessor`** derivative.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/Rr30y4RHbIOJYm9341fdQCv4JCr7yEpavK3FsbhXtlyNHeBjPWb-HC5ahLZtNuTunjlkRaw6UwOf)
+
+
+##### Kotlin Project
+1. **`room-ktx`**, to pull in the core Runtime libraries plus some Kotlin-specific extensions.
+2. **`room-compiler`**, used with **`kapt`**.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/vV_Bz7nkFkTduCZlH-D98MiV-VimxsX20D0pPX95MpSgjqBnUHfAp6Q3rKHzCd1lau7_GvH_d8bO)
+
 
 > Note that Room has a **minSdkVersion** requirement of **API level 15** or higher.
 - If you attempt to build with a lower minSdkVersion, you will get a `build error`.
@@ -42,23 +57,23 @@
 
 ### Room Furnishings
 > Roughly speaking, your use of Room is divided into three sets of classes:
-1. **`Entites`**: which are POJOs that model the data you are transferring into and out of the database.
-2. **`DAO (The data access object)`**: that provide the description of the Java API that you want for working with certain entities.
+1. **`Entites`**: which are POJOs (simple classes) that model the data you are transferring into and out of the database.
+2. **`DAO (The data access object)`**: that provides the description of the  API that you want for working with certain entities.
 3. **`The database`**, which ties together all of the entities and DAOs for a single SQLite database.\
 &nbsp;
 - **`DAO`** is roughly analogous to your *`Retrofit interface`* on which you declare your *`Web service API`*.
 - Your entities are the POJOs that you are expecting Gson (or whatever) to create based on the Web service response.
 
 ### Entities
-> In many ORM systems, the entity (or that system's equivalent) is a POJO that you happen to want to store in the database.
+> In many ORM systems, the entity (or that system's equivalent) is a POJO (simple class) that you happen to want to store in the database.
 - It usually represents some part of your **`overall domain model`**, so a payroll system might have entities representing `departments`, `employees`, and `paychecks`.\
 &nbsp;
-- With Room, a better description of entities is that they are POJOs representing:
+- With Room, a better description of entities is that they are POJOs (simple classes) representing:
    - The data that you want to store in the database.
    - A typical unit of result set that you are trying to retrieve from the database.\
  &nbsp;
-- Tactically, an entity is a Java class marked with the **@Entity** annotation.
-- For example, here is a Trip class the serves as a Room entity:
+- Tactically, from a coding standpoint, an entity is a Java/Kotlin class marked with the **@Entity** annotation.
+- For example, here is a Java Trip class the serves as a Room entity:
 ```java
 package com.mariamaged.android.room.room1;  
   
@@ -90,17 +105,37 @@ class Trip {
     }  
   
 @Override  
-  public String toString() {  
+public String toString() {  
         return(title);  
     }  
 }
 ```
-- There is no superclass required for entities, and the expectation is that often they will be simple POJOs.\
+- For example, here is a Kotlin NoteEntity class that serves as a Room entity:
+```kotlin
+package com.mariamaged.android.roomKotlin
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "notes")
+data class Note(
+	@PrimaryKey val id: String,
+	val title: String,
+	val text: String,
+	val version: Int
+)
+```
+- There is no superclass required for entities, and the expectation is that often they will be simple POJOs (simple classes or data classes).\
+&nbsp;
+- The **@Entity** annotation can have `properties customizing the behaviour` of your entity and how Room works with it.
+    - The default name of the SQLite table is the same as the entity class name.
+    - **`tableName`** allows you to override that and supply your own table name.\
 &nbsp;
  - Sometimes, your fields will be marked with annotations describing their roles.
- - In this example, the **id field** has the **@PrimaryKey** annotation, telling Room that this is the unique helper for this entity.
- - Room will use that to know how to update and delete Trip objects by their primary key values.
- - Room also requires that any **@PrimaryKey** field of an `object type` - like String- be annotated with **@NonNull**, as primary keys in SQLite cannot be null.\
+ - In this example, the **id field** has the **@PrimaryKey** annotation, telling Room that this is the unique identifier for this entity.
+ - Room will use that to know how to update and delete Trip/Note objects by their primary key values.
+ - Room also requires that in `Java`, any **@PrimaryKey** field of an `object type` - like String-be annotated with **@NonNull**, as primary keys in SQLite cannot be null.
+    - In Kotlin, you can just use a non-nullable type, such as String.\
 &nbsp;
  - Similarly, sometimes your methods will be marked with annotations.
  - In this case, Trip has two constructors:
@@ -408,12 +443,12 @@ import androidx.room.PrimaryKey;
 public class Constant {  
     @PrimaryKey(autoGenerate=true)  
     @NonNull  
-    public int id;  
+  public int id;  
     String title;  
     double value;  
   
     @Override  
-    public String toString() {  
+  public String toString() {  
         return title;  
     }  
 }
@@ -455,7 +490,7 @@ value REAL NOT NULL
 @Entity(primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-    public final String id;  
+  public final String id;  
     public final int versionCode;  
   
     VersionedThingy(String id, int versionCode) {  
@@ -489,7 +524,7 @@ PRIMARY KEY(id, versionCode)
 @Entity(indices = {@Index("postalCode")})  
 class Customer {  
     @PrimaryKey  
-    public final String id;  
+  public final String id;  
   
     public final String postalCode;  
     public final String displayName;  
@@ -513,7 +548,7 @@ CREATE INDEX index_Customer_postalCode ON Customer(postalCode)
 @Entity(indices = {@Index(value = "postalCode", unique = true)})  
 class Customer {  
     @PrimaryKey  
-    public final String id;  
+  public final String id;  
   
     public final String postalCode;  
     public final String displayName;  
@@ -556,11 +591,11 @@ class VersionedThingy {
 @Entity(primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
    @NonNull  
-   public final String id;  
-   public final int versionCode;  
+  public final String id;  
+  public final int versionCode;  
   
 
-   private String something;  
+  private String something;  
   
     VersionedThingy(String id, int versionCode) {  
         this.id = id;  
@@ -595,14 +630,14 @@ class VersionedThingy {
 @Entity(primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-    public final String id;  
+  public final String id;  
     public final int versionCode;  
   
     @Ignore  
-    private String something;  
+  private String something;  
   
     @Ignore  
-    VersionedThingy() {  
+  VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
     VersionedThingy(String id, int versionCode) {  
@@ -621,11 +656,10 @@ class VersionedThingy {
 @Entity(indices = {@Index(value = "postalCode", unique = true)})  
 class Customer {  
     @PrimaryKey  
-    @NonNull  
-    public final String id;  
+ @NonNull  public final String id;  
   
     @NonNull  
-    public final String postalCode;  
+  public final String postalCode;  
     public final String displayName;  
   
     Customer(String id, String postalCode, String displayName) {  
@@ -652,14 +686,14 @@ class Customer {
 @Entity(tableName = "thingy", primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-    public final String id;  
+  public final String id;  
     public final int versionCode;  
   
     @Ignore  
-    private String something;  
+  private String something;  
   
     @Ignore  
-    VersionedThingy() {  
+  VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
     VersionedThingy(String id, int versionCode) {  
@@ -674,16 +708,16 @@ class VersionedThingy {
 Entity(tableName = "thingy", primaryKeys ={"id", "versionCode"})  
 class VersionedThingy {  
     @NonNull  
-    public final String id;  
+  public final String id;  
   
     @ColumnInfo(name = "version_code")  
     public final int versionCode;  
   
     @Ignore  
-    private String something;  
+  private String something;  
   
     @Ignore  
-    VersionedThingy() {  
+  VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
     VersionedThingy(String id, int versionCode) {  
@@ -699,15 +733,15 @@ class VersionedThingy {
 @Entity(tableName = "thingy", primaryKeys ={"id", "version_code"})  
 class VersionedThingy {  
     @NonNull  
-    public final String id;  
+  public final String id;  
   
     @ColumnInfo(name = "version_code")  
     public final int versionCode;  
   
     @Ignore  
-    private String something;  
-    
-  @Ignore  
+  private String something;  
+  
+    @Ignore  
   VersionedThingy() {  
         this(UUID.randomUUID().toString(), 1);  
     }  
@@ -729,8 +763,7 @@ class VersionedThingy {
 @Entity(indices = {@Index("postalCode")})  
 class Customer {  
     @PrimaryKey  
-    @NonNull  
-    public final String id;  
+ @NonNull  public final String id;  
       
     public final String postalCode;  
     public final String displayName;  
@@ -748,8 +781,7 @@ class Customer {
 @Entity  
 class Customer {  
     @PrimaryKey  
-    @NonNull 
-    public final String id;  
+ @NonNull  public final String id;  
   
     @ColumnInfo(index = true)  
     public final String postalCode;  
@@ -778,5 +810,125 @@ class Customer {
 - Normally, Room will determine the `type on the column` in **`SQLite`** based on the `type of the field`. 
    - (e.g., int or Integer turn into INTEGER columns).
 - If, for some reason, you wish to override this behavior, you can use the **typeAffinity** property on **ColumnInfo** to specify other type to use.
+
+## DAOs and Queries
+#### Adding Parameters
+- As we saw with **`findById()`** on **TripStore**, you can map `method arguments` to `query parameters` by using **:** syntax.
+```java
+@Query("SELECT * FROM thingy WHERE id = :id AND version_code = :versionCode")
+VersionedThingy findById(String id, int versionCode);
+```
+
+#### WHERE Clause
+> Note that Room has special support for IN in a WHERE clause.
+
+#### *Option 1*
+```java
+@Query("SELECT * FROM Customer WHERE postalCode IN (:postalCodes)"
+List<Customer> findByPostalCodes(String postalCodes);
+```
+
+#### *Option 2*
+```java
+@Query("SELECT * FROM Customer WHERE postalCode IN (:postalCodes)")
+List<Customer> findByPostalCodes(List<String> postalCodes);
+```
+
+#### *Option 3*
+```java
+@Query("SELECT * FROM Customer WHERE postalCode IN (:postalCodes)")
+List<Customer> findByPostCodes(String... postalCodes);
+```
+- Room will convert the collation argument into a comma-delimited list for use with the SQL query.
+
+#### OTHER Clauses
+> If SQLite allows **?** placeholders, Room should allow method arguments to be used instead.
+- Because Java needs the varargs to be the last parameter, we need to have **max** first.
+
+```java
+@Query("SELECT * FROM Customer WHERE postalCode IN (:postalCodes) LIMIT :max")
+List<Customer> findByPostalCodes(int max, String... postalCodes);
+```
+
+#### What You Can Return
+##### 1. Specific Return Types
+- In addition to returning `single objects` or `collections of objects`, a Room **@Query** can return a good, old-fashioned **Cursor**.
+- This is particularly useful if you are migrating legacy code that uses **`Cursor Adapter`** or other **`Cursor-specific classes`**.\
+&nbsp;
+ - Similarly, if you are looking for to expose part of a Room-defined database via a **ContentProvider**, it may be more convenient for you to get your results in the form of a **Cursor**, so that you can just return that from the provider's query() method.
+
+##### 2. Breadth of Results
+> For small entities, like Trip, usually we will retrieve all columns in the query.
+- However, the real rule is:
+    - The core return object of the **@Query** method must be something that Room knows how to fill in from the columns that you request. 
+- You have two ways to do that:
+    1. Have your **@Entity** support only a subset of columns, allowing the rest to be **null** or otherwise tracking the fact that we only retrieved a subset of columns from the table.
+    2. Return something other than entity that you have associated with this table.
+
+#### Example
+> Suppose that Customer not only tracks an **`id`** and a **`postalCode`**, but also has *many* other fields, including a **displayName**.
+
+```java
+@Entity(indices = {@Index(value = "postalCode", unique = true)})  
+class Customer {  
+    @PrimaryKey  
+ @NonNull  public final String id;  
+  
+    public final String postalCode;  
+    public final String displayName;  
+  
+    @Ignore  
+  Customer(String postalCode, String displayName) {  
+        this(UUID.randomUUID().toString(), postalCode, displayName);  
+    }  
+  
+    Customer(String id, String postalCode, String displayName) {  
+        this.id = id;  
+        this.postalCode = postalCode;  
+        this.displayName = displayName;  
+    }  
+      
+}
+```
+- Perhaps to show a list of customers, we need:
+    - The **`displayName`** (to show in the list) .
+    - The **`id`** (to know which specific customer this is).
+- but we do not need the **`postalCode`** or the rest of the fields in the **Customer** class.
+- We can still return a Customer.
+- The code that Room generates will simply fill in **null** for the **`postalCode`**, since that was not one of the returned columns.
+- However, then it is not obvious whether a given instance of Customer is:
+    - Completely filled in from data in the data.
+    - Or whether this is a `partially-populated Customer object`.
+
+```java
+@Query("SELECT id, displayName FROM Customer WHERE postalCode IN (:postalCodes) LIMIT :max")
+List<Customer> findByPostalCodes(List<String> postalCodes, int max);
+```
+***
+- However, we could also define a dedicated **CustomerDisplayTuple** class:
+```java
+package com.mariamaged.android.room.room1;  
+  
+public class CustomerDisplayTuple {  
+    public final String id;  
+    public final String displayName;  
+  
+    public CustomerDisplayTuple(String id, String displayName) {  
+        this.id = id;  
+        this.displayName = displayName;  
+    }  
+}
+```
+- Then, we can return a **List** of **CustomerDisplayTuple** from our DAO.
+- This way, we get our subset of data, and we `know by class` whether we have the **`full Customer`** or just the **`subset`** for our display purposes.
+> Note that @ColumnInfo annotations can be used on any class, not just entities.
+
+> In particular, if you use @ColumnInfo on a field in an entity, you will need the same @ColumnInfo on any "tuple"-style classes that represent subsets of data that include the same field.
+```java
+@Query("SELECT id, displayName FROM Customer WHERE postalCode IN (:postalCodes) LIMIT :max")
+List<CustomerDisplayTuple> loadDisplayTuplesByPostalCodes(int max, String... postalCodes);
+```
+
+
 
 
