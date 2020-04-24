@@ -118,7 +118,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "notes")
-data class Note(
+data class NoteEntity(
 	@PrimaryKey val id: String,
 	val title: String,
 	val text: String,
@@ -156,6 +156,7 @@ data class Note(
 - The `actual concrete implementation` will be code-generated for you by the `Room annotation processor`.\
 &nbsp;
 > The primary role of the **@Dao-annotated abstract class or interface** is to have one or more methods, with `their own Room annotations`, identifying what you want to do with the database and your entities.
+- Java Trip example:
 ```java
 import androidx.room.Delete;  
 import androidx.room.Insert;  
@@ -165,7 +166,7 @@ import androidx.room.Update;
 import java.util.List;  
   
 @Dao  
-interface TripStore {  
+public interface TripStore {  
   @Query("Select * FROM trips ORDER BY title")  
   List<Trip> selectAll();  
   
@@ -188,7 +189,33 @@ interface TripStore {
 &nbsp;
 - The remaining three methods use the **@Insert**, **@Update**, **@Delete** annotations, mapped to methods of the same name.
 - Here, the methods take a **`varags`** of **Trip**, meaning that we can `insert`, `update`, or `delete` as many Trip objects as we want 
-   - (Passing in zero Trip object works, though that would be rather odd).
+   - (Passing in zero Trip objects works, though that would be rather odd).\
+&nbsp;\
+&nbsp;\
+&nbsp;
+- Kotlin Notes example:
+```kotlin
+package com.mariamaged.android.roomKotlin  
+  
+import androidx.room.*  
+  
+@Dao  
+interface NoteStore {  
+    @Query("SELECT * FROM notes")  
+    fun loadAll(): List<NoteEntity>  
+  
+    @Insert  
+    fun insert(note: NoteEntity)  
+  
+    @Update  
+    fun update(note: NoteEntity)  
+  
+    @Delete  
+    fun delete(vararg notes: NoteEntity)  
+}
+```
+- In this sample, **`insert()`** and **`update()`** each take a `single NodeEntity`, while **`delete()`** takes a vararg of **NoteEntity**.
+- Room supports either pattern, as well as others, such as List of NoteEntity-choose what fits your needs.
 
 
 ### Database
