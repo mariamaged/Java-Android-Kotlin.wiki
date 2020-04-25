@@ -221,7 +221,7 @@ interface NoteStore {
 ### Database
 > In addition to entities and DAOs, you will have at least one **@Database-annotated** `abstract class`, `extending a RoomDatabase`.
  - This class knits together the database file, the entities, the DAOs.
-
+- Java Trip example:
 ```java
 package com.mariamaged.android.room.room1;  
   
@@ -247,10 +247,22 @@ abstract class TripDatabase extends RoomDatabase {
             RoomDatabase.Builder<TripDatabase> b;  
   
             if(memoryOnly) b = Room.inMemoryDatabaseBuilder(ctxt.getApplicationContext(), TripDatabase.class);  
-            else b=  Room.databaseBuilder(ctxt.getApplicationContext(), TripDatabase.class, DB_NAME);  
+            else b =  Room.databaseBuilder(ctxt.getApplicationContext(), TripDatabase.class, DB_NAME);  
   
             return b.build();  
         }  
+}
+```
+- Kotlin Notes Example:
+```kotlin
+package com.mariamaged.android.roomKotlin  
+  
+import androidx.room.Database  
+import androidx.room.RoomDatabase  
+  
+@Database(entities = [NoteEntity::class], version = 1)  
+abstract class NoteDatabase : RoomDatabase(){  
+    abstract fun notes(): NoteStore  
 }
 ```
 ### Step 1 [Requirement 1]
@@ -258,27 +270,44 @@ abstract class TripDatabase extends RoomDatabase {
 1. The **@Database annotation** configures the code generation process, including:
    - Identifying `all of the entity classes` that you care about in the **`entities`** collection.
    - Identifying the **`schema version`** of the database.
+- Java:
 ```java
-@Database(entites = {Trip.class}, version = 1)
+@Database(entities = {Trip.class}, version = 1)
 abstract class TripDatabase extends RoomDatabase {
+}
+```
+- Kotlin:
+```kotlin
+@Database(entities = [NoteEntity::class], version = 1)  
+abstract class NoteDatabase: RoomDatabase(){  
 }
 ```
 
 ### Step 2 [Requirement 2]
-2. You also need **abstract methods** for **each DAO** class that return `an instance of that class`.
+2. You also need **abstract methods** for **each DAO** class that return `an instance of that class`.\
+&nbsp;
+- Java Example:
    - In this app, we have but one DAO (TripStore), so we have an abstract method to return an instance of TripStore.
 ```java
 abstract TripStore tripStore();
 ```  
-### Step 3 [Logic ]
+- Kotlin Example:
+   - In this app, we have but one DAO (NoteStore), so we have an abstract method, to return an instance of NoteStore.
+```kotlin
+abstract fun notes() : NoteStore
+```
+### Step 3 [Logic]
 > In this example, the database is a `singleton`.
 
-- TripDatabase has a **static getter** method, cunningly named **get()**, that creates our singleton.
-- **get()**, in turn, calls a **create** method that is responsible for creating our TripDatabase.
-- To create a TripDatabase, we use a RoomDatabase.builder, which we get by calling one of the two methods on the Room class:
+- TripDatabase has a **static getter** method, cunningly named **get()**, that creates our **singleton**.
+- **get()**, in turn, calls a **create** method that is responsible for creating our TripDatabase.\
+&nbsp;
+- To create a TripDatabase, we use a RoomDatabase.Builder, which we get by calling one of the two methods on the **Room class**:
    - **`databaseBuilder()`** is what you will normally use.
    - **`inMemoryDatabaseBuilder()`** does what the method name suggests: 
       - `It creates an in-memory SQLite database, useful for instrumentation tests where you do not necessarily need to persist the data for a user`.
+      - As soon as the database is closed, the memory holding the database contents gets freed.
+- Java Example:
 ```java
 static TripDatabase create(Context ctxt, boolean memoryOnly) {
 	RoomDatabase.Builder<TripDatabase> b;
@@ -290,6 +319,10 @@ static TripDatabase create(Context ctxt, boolean memoryOnly) {
 		TripDatabase.class, DB_NAME);
 	return b.build();	
 }
+```
+- Kotlin Example:
+```kotlin
+private val db = Room.databaseBuilder(context, NoteDatabase::class, "notes.db")
 ```
 
 ### Step 4 [Using the class]
