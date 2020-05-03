@@ -34,10 +34,131 @@ val one = 1
 println(one.let { it.dec() })
 
 val mayBeZero: Int? = null
-println(mayBeZero.let{ it.dec() })
+println(mayBeZero?.let{ it.dec() })
 ```
 ```kotlin
 0
 null
 ```
 - So, in the mayBeZero scenario, **?.** sees that mayBeZero is **null** and skips the **let() call**, returning **null**, and so we print **null** to the output.
+
+### apply()
+- Many programmers have run into cases where they had to repeat a reference to a variable or something a lot.
+- You have some object and you need to call a `whole bunch of methods` on it to configure it, such as setting the individual fields of a **Calender** object. 
+```kotlin
+import java.util.Calender
+
+val sometime = Calender.getInstance()
+
+
+sometime.set(Calender.YEAR, 1980)
+sometime.set(Calender.MONTH, 1)
+sometime.set(Calender.DAY_OF_MONTH, 22)
+sometime.set(Calender.HOUR_OF_DAY, 17)
+sometime.set(Calender.MINUTE, 0)
+sometime.set(Calender.SECOND, 0)
+sometime.set(Calender.MILLISECOND, 0)
+
+println(sometime)
+```
+- We could simplify this with *let*:
+```kotlin
+import java.util.Calender 
+
+val sometime = Calender.getInstance()
+
+sometime.let {
+	it.set(Calender.YEAR, 1980)
+	it.set(Calender.MONTH, 1)
+	it.set(Calender.DAY_OF_MONTH, 22)
+	it.set(Calender.HOUR_OF_DAY, 17)
+	it.set(Calender.MINUTE, 0)
+	it.set(Calender.SECOND, 0)
+	it.set(Calender.MILLISECOND, 0)
+}
+
+println(sometime)
+```
+- However, apply works even better for this scenario.
+  - You call it on some object, supplying a lamda expression.
+  - The object becomes **this** inside of the lamda expression, allowing you to just call functions on it without having to name it.
+- Alas, **`Kotlin/JS`** does not have **java.util.Calender**, so we cannot use that. but we can fake it.
+
+```kotlin
+class Calender {
+	private val pieces = mutableMapOf<String, Int>()
+
+	fun set(key: String, value: Int) {
+		pieces[key] = value
+	}
+
+	override fun toString() : String = pieces.toString()
+}
+
+fun main() {
+	val sometime = Calender()
+
+	sometime.apply {
+		set("YEAR", 1980)
+		set("MONTH", 1)
+		set("DAY_OF_MONTH", 22)
+		set("HOUR_OF_DAY", 17)
+		set("MINUTE", 0)
+		set("SECOND", 0)
+		set("MILLISECOND", 0)
+	}
+
+	println(sometime)
+}
+```
+
+- Also, apply() returns whatever object that you called it on, so we can further simplify this.
+- This is the same as the previous example, except that we are just chaining **`apply() right onto the call to getInstance()`**, rather than bothering to reference sometime to do it.
+```kotlin
+class Calender {
+	private val pieces = mutableMapOf<String, Int>()
+
+	fun set(key: String, value: Int) {
+		pieces[key] = value
+}
+
+	override fun toString() : String = pieces.toString()
+}
+
+fun main() {
+	val sometime = Calender().apply {
+		set("YEAR", 1980)
+		set("MONTH", 1)
+		set("DAY_OF_MONTH", 22)
+		set("HOUR_OF_DAY", 17)
+		set("MINUTE", 0)
+		set("SECOND", 0)
+		set("MILLISECOND", 0)
+	}
+   println(sometime)
+}
+```
+- We could eliminate sometime:
+```kotlin
+class Calender {
+	private val pieces = mutableMapOf<String, Int>()
+
+	fun set(key: String, value: Int) {
+		pieces[key] = value
+}
+
+	override fun toString() : String = pieces.toString()
+}
+
+fun main() {
+	println(Calender().apply {
+		set("YEAR", 1980)
+		set("MONTH", 1)
+		set("DAY_OF_MONTH", 22)
+		set("HOUR_OF_DAY", 17)
+		set("MINUTE", 0)
+		set("SECOND", 0)
+		set("MILLISECOND", 0)
+	})
+}
+```
