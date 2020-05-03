@@ -162,3 +162,38 @@ fun main() {
 	})
 }
 ```
+
+### run()
+- **`run()`** works like **`apply()`** in that whatever you call run() on becomes **this** in the scope of the lamda expression.
+- **`run`** works like **`let()`** in that the result of run is whatever the last statement of the lamda expression returns.
+
+> run() is useful when you want to call a bunch of functions on some object, but then the end result is not the object itself, but something else.
+```kotlin
+class Calender {
+	private val pieces = mutableMapOf<String, Int>()
+
+	fun set(key: String, value: Int) {
+		pieces[key] = value
+}
+
+   override fun toString() : String = pieces.toString()
+}
+
+fun main() {
+	val sometime = Calender().run {
+		set("YEAR", 1980)
+		set("MONTH", 1)
+		set("DAY_OF_MONTH", 22)
+		set("HOUR_OF_DAY", 17)
+		set("MINUTE", 0)
+		set("SECOND", 0)
+		set("MILLISECOND", 0)
+
+		toString()
+	}
+
+	println(sometime)
+}
+```
+- In the context of println(), there is no practical difference, as println() will call toString() to generate what to print.
+- However, in other situations, the value that you generate from the run lamda expression might be more distinctly different.
