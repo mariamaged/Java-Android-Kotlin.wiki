@@ -335,12 +335,14 @@ class MainActivity : AppCompatActivity() {
 - **Backwards compatibility:** apps that will work both on the latest and on previous versions of Android.\
 &nbsp;
  - A new `API level` is defined when an `Android version` ships that contains `changes that affect developers`.
+     - Every **major version of android** (e.g., Android 8.0 is API level 26).
+     - Every **minor version android** (e.g., Android 8.1 is API level 27).
+     - Some **patch versions of android** (e.g., Android 4.0 was API level 14, but Android 4.0.3 was API level 15).
  - When you create an emulator AVD to test your app, you will indicate what API level that emulator should emulate.
  - When you distribute your app, you will indicate the `oldest API level` your app supports, so the app is not installed on older devices.\
 &nbsp;
   - Note that `API level 20` was used for the version of `Android 4.4` running on the **first-generation "Android wear"** (now referred to as **"Wear OS"**).
   - Unless you are specifically developing apps for Wear, you will not be worrying much API level 20.
-
 ### 6.2 Strings
 > Keeping your labels and other bits of texts outside the main source code of your application in generally considered to be a very good idea.
 - In particular, it it helps with:
