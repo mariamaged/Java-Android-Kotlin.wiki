@@ -484,7 +484,7 @@ class MainActivity : AppCompatActivity() {
 ![enter image description here](https://lh3.googleusercontent.com/IA7oopIeDpPHE8lqgk7ke8LPtQa-7p-_GYhmwh2Z4vXDxvHAOGMfywPsqJADDIrPDZ0_RCe6lKwA)
 - The **+** icon in the toolbar towards the top lets you add new drawable resources, using the **Image Asset Wizard** or **Vector Asset Wizard**.
 
-## 7 Inspecting Your Manifest
+## 7. Inspecting Your Manifest
 ### The Root Element
 ![enter image description here](https://lh3.googleusercontent.com/SkigzXkmcZ6UXRNMq8ofTC8yhbqZ2R4ejDE9eHJ-1NLVVV2Q6lLKrVRUzw-ryDj2fMO6LE0_aTAA)\
 &nbsp;
