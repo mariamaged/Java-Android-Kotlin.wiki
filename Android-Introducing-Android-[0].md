@@ -484,5 +484,30 @@ class MainActivity : AppCompatActivity() {
 ![enter image description here](https://lh3.googleusercontent.com/IA7oopIeDpPHE8lqgk7ke8LPtQa-7p-_GYhmwh2Z4vXDxvHAOGMfywPsqJADDIrPDZ0_RCe6lKwA)
 - The **+** icon in the toolbar towards the top lets you add new drawable resources, using the **Image Asset Wizard** or **Vector Asset Wizard**.
 
+## 7 Inspecting Your Manifest
+### The Root Element
+![enter image description here](https://lh3.googleusercontent.com/SkigzXkmcZ6UXRNMq8ofTC8yhbqZ2R4ejDE9eHJ-1NLVVV2Q6lLKrVRUzw-ryDj2fMO6LE0_aTAA)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/feNu0LLk_LcgxbO8duENAqU-RL0SKOW_7h65v2ih4cCLYemhKzolAAqi1gm0cXW1rTK2T2l3Q8pN)
 
+1. **\<manifest>** root element: 
+   - One or more `xml namespace declarations`  --> (e.g., android, tools, etc).
+   - Key attribute `package` --> this indicates where the build tools will generate some Java code for use by your app.
+2. **\<application>** element:
+    - Provides `defaults` for the `behavior` of those activities, such as what theme is used to specify colors and such **(android:theme)**.
+    - Provides `details` about the app that get `used by other apps` (e.g., Settings), such as:
+      - The app's display name **(android:label)**.
+      - The app's icon **(android:icon), or (android:roundIcon)**.
+    - Configures `overall app behavior`, such as whether it handles right-to-left languages (e.g., RTL), such as Arabic and Hebrew **(android:supportsRtl)**.
+    - Configures certain aspects of how the app `integrates with the rest of the operating system`, such as whether it wishes to participate in device-wide backups **(android:allowBackup)**.
 
+#### Child Elements of \<application>
+![enter image description here](https://lh3.googleusercontent.com/EmNiUSKJ2PnGPFuxLKRRIAvEbhUvSRWObm1FuVDQVN2nmvxl85NNv_DHdGzl8qzhDj2KTc69hTb0)
+
+#### \<activity> element
+1. **android:name** attribute:
+   - This will identify the **Java** or **Kotlin** class that contains the implementation of the activity.
+   - <u>Option 1:</u> prefixed with a single dot (e.g., .MainActivity).
+   - <u>Option 2:</u> bare Java class name (e.g., MainActivity).
+   - <u>Option  3:</u> fully-qualified Java class name (e.g., com.commonsware.helloworld.MainActivity).
+   - Both **`MainActivity`** and **`.MainActivity`** refer to a Java class that will be in your project's package - the one you declared in the package attribute of the \<manifest> element.
