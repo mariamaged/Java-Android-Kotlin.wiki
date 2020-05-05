@@ -327,6 +327,9 @@ class MainActivity : AppCompatActivity() {
    - `drawable/` has resources that are good for any configuration, but `drawable-v24` has resources that are only going to be used on **`API level 24`** and **`higher devices`** (i.e., Android 7.0 and higher).
    - `mimap-anydpi-v26/` has resources that are good for **`any screen density`**, but they will only be used on **`API level  26`** and **`higher`** devices.
    - **`mimap-mdpi/`** has resources that are designed around "medium density" screens, where the density is around 160dpi (dpi = dots per inch).
+- The rules for the vast majority of Android developers:
+   - Your home screen launcher icon is a **mimap**.
+   - Everything else is a **drawable**.
 ### 6.1 OS Versions and API Levels
 - **Forwards compatibility:** an app you write today should work unchanged on future versions of Android, albeit perhaps **`missing some features`** or working in some sort of **`"compatibility mode"`**.
 - **Backwards compatibility:** apps that will work both on the latest and on previous versions of Android.\
@@ -337,3 +340,149 @@ class MainActivity : AppCompatActivity() {
 &nbsp;
   - Note that `API level 20` was used for the version of `Android 4.4` running on the **first-generation "Android wear"** (now referred to as **"Wear OS"**).
   - Unless you are specifically developing apps for Wear, you will not be worrying much API level 20.
+
+### 6.2 Strings
+> Keeping your labels and other bits of texts outside the main source code of your application in generally considered to be a very good idea.
+- In particular, it it helps with:
+   - **Internationalization(I18N)**.
+   - **Localization(L10N)**.
+- Even if you are not going to translate your strings to other languages, it is easier to make corrections if all the strings are in one spot instead of scattered throughout your code.\
+&nbsp;
+- In the **`values/`** directory, we can have **`one or several files`** that contain **`string resources`**.
+- Typically, you have just one such file, named **strings.xml**.
+- All files in the **`values/`** directory will be **`xml files`** with a root **`<resources>`** element.\
+&nbsp;
+- Each string resource has a:
+   - **Name**: how we will refer to that string from elsewhere in the app.
+   - **Value**: consisting of text.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/4XSovb8T499gvahuPOXreazBt5mzurmJILgnuJb0ez5EdTrsVdHuF0ODXN4lyybouHGZYm_LnJtV)
+
+#### 6.2.1 Referencing String Resources
+- We can reference string resources from various locations:
+   - In our Java/Kotlin source code.
+   - And elsewhere.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/IG9YN-J4NHKy1xSLOsgnuRgq3ejiyX-8j641t6Vy2Wp-G6Sb4QICHXKpX0fNG7B7W8My8lh42tNk)
+- Here, the **android:label** attribute of the **\<application>** element refers to the **app_name** string resource.
+   - This will appear in a few places in the application, notably in the `list of installed applications in the Settings`. 
+
+#### 6.2.2 Styled Text
+- One tricky part is if the string value contains a `quote` or an `apostrophe`.
+   - <u>Option 1:</u> Escape these values, by preceding them with a `backslash` (e.g., These are the times that try men\ 's souls).
+   - <u>Option 2:</u> If it is just an `apostrophe`, you could enclose the value in `quotes` (e.g., These are the times that try men's souls").
+- Many things in Android can display rich text, where the text has been formatted using some lightweight HTML markup: \<b>,\<i>,\<u>.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/r64PuH_jtqH8zQL8MM31yVI6mHNiT7NI0s9PYq2gXmbN1NkoI9YfrheLIYsiUyqb1sc8lrZUtwgQ)
+- Since a strings resource XML file is an XML file, if your message contains <, >, or & characters (other than the formatting tags listed above), you will need to use a CDATA section:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/-GXDrPfVCEuSQQlNBTigwbmfwvpejNwfzjOF2iXuK1Mp4AFSyCSfgykVOUaIN544-dAteTmQ8vvH)
+
+
+#### 6.2.3 Multi-Locale Support
+- `Android 7.0+ users` can indicate that they support `more than one language`.
+- The user can choose the relative priorities of these languages, by grabbing the handle on the right side of the row and dragging the language higher or lower in the list.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/4txgL72EEzKUFv0bgsLyGU1sBgkKFLcnzOhVNtV7bVK2QEHDVkbNKpYTfF4EjNKQEhsLYEyiOCmG)
+
+> This has impacts on `resource resolution` for any `local-dependent` resources, such as strings.
+
+> Now, Android will check multiple languages for resource matches, before falling back to the `default language`.
+
+> Hence, it is important to ensure that you have a complete set of strings for every language that you support, lest the user perhaps wind up with a mixed set of languages in the UI.
+
+### 6.3 Colors
+- Color resources are defined by **\<color>** elements in a "values" resource file.
+- Convention says that your colors go into a **colors.xml** resource file.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/sBUwISeD9orz3gF3hakrqB553LftX95wwVPwWk51zRw-itigj4cjjAyfyhGy_lh3L6RG9zuWO0WQ)
+
+### 6.4 Styles
+> A place where color resources are often used is in styles resources.
+
+> Style resources are reminiscent of CSS stylesheets in Web development.
+
+ - The purpose of styles is to encapsulate a `set of attributes` that you intend to use `repeatedly`, `conditionally`, or otherwise wish to keep `separate` from your layouts proper.
+    - The primary use case is **DRY (Don't Repeat Yourself)**.\
+ &nbsp;
+ - One such scenario is when styles are used as a **`"theme"`**.
+    - This provides the defaults for the UI properties for an entire activity, or perhaps even the entire app.
+    - They are applied to an `activity element` or `application element` via a **android:theme** attribute.
+    - If the theme you are applying is your own, just reference it as **`@style/...`** just as you would in a **style** attribute in a `widget element`.
+    - If the theme you are applying, though, comes from Android, typically you will use a value with **`@android:style/...`** as the prefix, such as **`android:style/Theme.holo.Dialog`** or **`android:style/Theme.Holo.Light`**.
+
+|Widget or Container Element| Activity or Application Element|
+|--|--|
+|`style="@style/name_of_style"`  | `android:theme="@style/name_of_style"` or `android:theme="@android:style/name_of_style"`|
+
+#### Custom Theme Example
+
+![enter image description here](https://lh3.googleusercontent.com/eCSsfY22QzYpK2hYwqiCy04BykwcV4xgZ55smXe_P4IOFRcgHlGHt0wbgiw3frwEm0yoNTlmVQYC)\
+&nbsp;
+- The parent attribute on the \<style> indicates that we are inheriting existing UI property definitions from something called **Theme.AppCompat.Light.DarkActionBar**.
+ 
+| Part | Meaning |
+|-|-|
+| Theme  | indicates that we are starting from the base system theme. |
+| AppCompat  | indicates that this theme comes from the same AppCompat library that gives us AppCompatActivity. |
+| Light  | indicates that the general look is `dark text` on a `light background`. |
+| DarkActionBar  | says that the "action bar" - the toolbar structure towards the top of the screen of most Android activities - should have `white icons` on a `dark background`. |
+
+![enter image description here](https://lh3.googleusercontent.com/3Xe69_7fcVnkC5X8katOyV1sIrRDemy2krfbZ9C2cIU3p2-vNwYa3vXAbnSaybucQzTpblXlUStU)
+- We then ***override*** additional UI properties as we see fit.
+
+| attribute | value |
+|--|--|
+| colorPrimary | which AppCompat will use for the `action bar background`, the `foreground text` in the main UI area, and a few other roles.  |
+| colorPrimaryDark | which AppCompat will use for the `status bar background`. |
+| colorAccent | which AppCompat will use as a `contrasting color` in a variety of places, such as the `text cursor for fields`. |
+
+#### Android Theme Example
+![enter image description here](https://lh3.googleusercontent.com/q6K__4UENOKvg7l4wobCaZw7dCQ390Ms6YxGQulu60-CDiAKgmWdM1av5SThP0FHsJKjCDVIVJgz)
+- **android:windowFullscreen = "true"**: It specifies that the activity should take over the `entire screen`, `removing` the `status bar` on phones.
+- **android:windowContentOverlay = "@null"**: It specifies that the **`"content overlay"`** - a layout that wraps around your activity's content view - should be set to nothing, having the effect of removing the `title bar`.
+
+### 6.5 Dimensions
+ - Dimensions are used in several places in Android to describe `distances`, such as a widget’s size.
+
+1. `px` means `hardware pixels`, whose size will `vary by device`, since not all devices have the same `screen density`.
+2. `in` and `mm` for `inches` and `millimeters`, respectively, based on the `actual size of the screen`.
+3. `pt` for `points`, which in publishing terms is `1/72nd of an inch` (again, based on the actual physical size of the screen).
+4. `dip` (or dp) for `density-independent pixels` — 
+    - One dip equals one hardware pixel for a ~160dpi resolution screen.
+    - One dip equals two hardware pixels on a ~320dpi resolution screen.
+6. `sp` for `scaled pixels`, where one sp equals one dip for normal font scale levels, increasing and decreasing as needed based upon the user’s chosen **`font scale level`** in **`Settings`**.
+
+ - Dimension resources, by default, are held in a `dimens.xml` file in the res/values/ directory that also holds your strings.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/eetZ-RUeR2Xzd9m20arztYTN2cDW_e9B3f2jpt-CJJnABluLLPyPIc5RnD0bafKKgDYAVqBlFmtJ)
+
+#### 6.6 About that R thingy
+- Just as we refer to our app's resources from other resources using **@type/name** syntax, we refer to our app's resources from **Java** and **Kotlin** using **R.type.name** syntax.
+- The same rules apply:
+    - The `type` is the type of resources (e.g., layout), not counting any suffixes that might be on the directory name.
+    - The `name` is the (1) `name attribute` of a "values" resource or the (2) `filename` of other types of resources, excluding the file extension.
+
+#### 6.7 The Resource Manager
+- This is designed to help you navigate some key types of resources more easily:
+   - **Drawables (though not mimpas for some reason).**
+   - **Colors.**
+   - **Layouts.**
+- This tools is accessible via a "Resource Manager" button, docked by default on the left edge of the Android Studio window.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/ng74tTDcDDiKhZYRnjIyT6GN92bYsO4EIaics_bbhec3MuTDppxgOm6PBg_MeJF0OezMrtXR5USA)
+- There are a set of tabs towards the top that allow you to toggle between the three sets of resources that this tools supports: 
+   - `By default`, each tab's contents is a `list`.
+   - But there are `buttons` towards the bottom of the tool to toggle between `list` and `grid`.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/IA7oopIeDpPHE8lqgk7ke8LPtQa-7p-_GYhmwh2Z4vXDxvHAOGMfywPsqJADDIrPDZ0_RCe6lKwA)
+- The **+** icon in the toolbar towards the top lets you add new drawable resources, using the **Image Asset Wizard** or **Vector Asset Wizard**.
+
+
+
