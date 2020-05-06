@@ -49,3 +49,40 @@
    - A **ViewModel** class that helps maintain our state across configuration changes.
 
 ### 1.7 Permissions
+> Some things that may want to do in our app require user permission.
+1. Permission to get at personal data of their contacts.
+2. To send SMS messages on their behalf.
+> Sometimes, the concern is `privacy` and `security`.
+>> Sometimes, the concern is `cost`, whether in terms of money or in terms of `system resources`, such as `battery consumption`.
+
+- Google has declared certain APIs to be protected by permission.
+- Before we use those APIs, we need to ask permission from the user.
+   - This involves putting some entries in our manifest to say what we want in general.
+   - It also involves having some code that specifically requests the permission the first time that we have a concrete need for it.
+
+### 1.8 Room
+> Many apps need a database on the device.
+- Sometimes, the database serves as more of a **`local cache`**, for data   -  
+  - That we obtained from a server.
+  - That we need to get to a server.
+- Sometimes, that is the **`"system of record"`**, as the data is only on the device.\
+&nbsp;
+- Room also works nicely with **LiveData**, to help you do your `database I/O` on **background threads**.
+
+### 1.9 WorkManager
+> Many times, the work that we need to do on background threads has to be performed in **`near-real time`**.
+
+> But sometimes the work that we need to do can happen totally **`independently`** from what the user may (or may not) be doing in our UI.
+- We can teach **WorkManager** about background work to be performed, then schedule that work to occur.
+- That schedule might be based in part on:
+  - Time ("do it soon", "do it every few hours", etc).
+  - State of the device ("do it when the device is on a charger", "do it when the device is on WiFi", etc).
+
+### 1.10 Android KTX
+- One of Kotlin's features is the **"extension function"**: this is a way for a library to add functions (Java methods) to somebody else's Java/Kotlin class.
+- For developers using the class, the extension functions are seamlessly integrated with the functions that were part of the class from the outset.\
+&nbsp;
+> **Android KTX** is a collections of such **extension functions**, designed to make common aspects of the Android SDK a bit easier 
+
+## 2. What Came Before: Android Support Library
+- The **Jetpack libraries** are all **AndroidX** libraries, where we will be referring to libraries and Java packages that have **androidx** in their names.
