@@ -42,3 +42,92 @@
 
 - **<u>Note 1:</u>** usually, we use the `@+id/...` as the id value, where the `...` represents the `locally-unique name for the widget`.
 - **<u>Note 2:</u>** You may find **`android:id`** values that lack the `+` sign (e.g., @id/postalCode) - this just means that elsewhere else in the same layout resource, there will be one for the same ID value, but with the `+` sign.
+
+### 3.2 Size, Margins, and Padding
+
+    Size
+
+- Sometimes, that size will be dictated by what is `inside of the widget`.
+- Sometimes, that size will be dictated by the size of `whatever holds the widget`, where the widget wants to take up all `remaining width and/or height`.\
+&nbsp;
+- **android:layout_width="wrap_content" and android:layout_height="wrap_content"** tells Android "please size this based on whatever is inside of it.
+    - With a `label`, whatever is inside of it is the text that should be displayed.
+    - With a `container`, whatever is inside of it is the set of children that it manages. 
+***
+
+    Margins
+- As with CSS, margins provide `separation between a widget and anything adjacent to it (e.g., another widgets, edges of the screen).`
+- Margins are designed to help prevent widgets from running right up next to each other, so they are visually distinct.
+***
+
+    Padding
+- As with CSS, padding provides `separation between the contents of a widget and the widget's edges`.
+- This is mostly used with widgets that have **`some sort of background`**, like a button, so that the contents of the widget (e.g., button caption) does not run right into the edges of the button, once again for visual distinction.
+
+## 4. Introducing the Graphical Layout Editor
+![enter image description here](https://lh3.googleusercontent.com/E44_RHve7k2tjhTLcLxwPvvAHMdIYJpj_FpwFnAsSDKJHZnWjmd0eOrevFFXlzF54CACInlMAkll)
+### 4.1 Palette
+![enter image description here](https://lh3.googleusercontent.com/_PiQNP234RB3BtxrbUOPNm4QL0EbIRUa-mYFtoY45-tS27oorIo7OH7AAos_P91ybqvPqH2yR0kV)
+
+- **<u>Option 1:</u>** all sorts of widgets and containers that you can drag and drop that are divided into categories:
+    - Common.
+    - Text.
+    - Buttons.
+    - Widgets.
+    - Layouts.
+    - Containers.
+    - Google.
+    - Legacy.
+- **<u>Option 2:</u>** few not strictly widgets or containers but rather other sorts of XML elements that you can have in a layout resource (e.g., **\<fragment>**, **\<requestFocus>**).
+- **<u>Option 3:</u>** Some - such as the **`RecyclerView`** - are from libraries and may have a "download" icon adjacent to them to help illustrate that.
+
+### 4.2 Preview
+![enter image description here](https://lh3.googleusercontent.com/Lbda-iL7oOiX71F1Ppw_NDXFrqML59MKJIvdm5dCEKlRuOQgWfrwW440Swxd-m6GY4nSqBPeTaNB)
+- The one on the **`left`** is a preview of what your UI should resemble, if this layout were used for the UI of an activity.
+- This pours your layout source file contents into a **preview frame** that has aspects of a regular Android device, such as the **navigation bar** at the bottom and the **status bar** at the top.
+
+### 4.3 Blueprint
+![enter image description here](https://lh3.googleusercontent.com/BCqnT72B9e_NgXA73xa92qZauZxE0yN3urYxAV6vtFW1u8QxS9fY5RcCxQ-euJtHThwZ4POOAmIy)
+
+- The one one the **`right`** also visually depicts your layout resource.
+- However, rather than showing you a preview of what your UI might look like, it:
+  -  Visually represents `what widgets and container classes` you are using.
+  - And for `some types of containers`, it will show you some of the `sizing and positioning rules` that you are using for children of that container.
+
+### 4.4 Preview Toolbar
+- It is a **`bi-level toolbar`** that allows you to **configure** various aspects of the preview and blueprint appearance and behavior.
+
+#### 4.4.1 Upper Left Toolbar
+![enter image description here](https://lh3.googleusercontent.com/eshQMTuY7NdV59MibxKWW3o1Bys9ypZO0TA-fIDnS287_YhRSQUp0hsEs6udXtM32gMq7Q0Iz2U_)
+- From left to right, the upper left portion of the toolbar contains:
+   - A **`drop-down`** to toggle whether you see the preview, the blueprint, or both.
+   - A **`toggle`** to control whether you are seeing the layout as applied to `portrait` or `landscape` perspective.
+   - A **`drop-down`** to choose what `device size` and `resolution` should be used for the preview, culled from your `emulator images` and the `available device definitions`.
+   - A **`drop-down`** to choose what `API level` should be used for the simulated UI of the preview.
+   - A **`button`** to choose what `theme` to use for presenting the UI of the preview.
+   - A **`button`** to choose what `language` to use for determining which if your string resources gets used in the preview.
+
+#### 4.4.2 Upper Right Toolbar
+![enter image description here](https://lh3.googleusercontent.com/y3sSgrEm2E5eSANLwFIWxsB-N1YhhJJGTKY7WzpccuFYrEPSIxavQ53O9O5ji06fGtbtN15GtPLo)
+- Zoom controls 
+- A button to reset the zoom to fill the are available for the preview and/or blueprint.
+- An "info" icon indicating if there are any warnings or errors associated with your layout resource.
+
+### 4.5 Component Tree
+![enter image description here](https://lh3.googleusercontent.com/tAOSVpXNIFDoPiQj8x8cn6lSR4wgpAAsRISIrjF33Gm3DrYqvSfFUDMcHaBpb1Zj2BidpTv6vRcg)
+- This gives you a full tree of all of the widgets and containers inside of this layout resource.
+- It corresponds to the **`tree of XML elements`** in the layout resource itself.
+
+> Clicking on any item in the component tree:
+> >Highlights it in both the preview.\
+> And blueprint views.\
+> Plus it switches to that widget or container for the attributes pane.
+
+### 4.6 Attributes
+![enter image description here](https://lh3.googleusercontent.com/QfpGQfYYmITIcKADntIiOnYbMJGYPCDSj9JRgo2GoJwsiKST7KKFDc10MwDTOAGnpJkI_g61t9vQ)
+- This is divided into sections.
+   - **(1)** "All Attributes" section - lists all available attributes for this widget.
+   - **(2)** "Declared Attributes" section.
+   - **(3)** "Layout" section.
+   - **(4)** "Common Attributes" section.
+
