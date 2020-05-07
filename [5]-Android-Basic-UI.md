@@ -192,3 +192,62 @@ public class MainActivity extends AppCompatActivity {
    - ARGB hex format (e.g., #88FF0000 for a translucent red).
    - Or as a reference to a color resource (e.g., @color/colorAccent).
 
+
+## 6. Button
+> Button is a subclass of TextView, so everything discussed in terms of formatting the face of the Button still holds.
+
+## 6.1 Example Usage
+![enter image description here](https://lh3.googleusercontent.com/Z0cj_9THRIWbwEz81mKqbO-1U7eKdQPYtU4UMHc79a6mThxGZLxG-fuEn283JNDkM9eKvI-GdN-F)
+- **Primary differences:**
+   - The **`android:id`** is now showElapsed.
+   - We skip the **`android:padding`** and **`android:textStyle`**, to adopt the standard look for buttons.
+   - We skip the **`android:text`** that normally would be here, as we are going to provide the text `at runtime` via our `Java or Kotlin code`.
+   - We have a **`tools:text`** attribute that provides the text that will appear in the `graphical layout editor`, since we are not providing **`android:text`** in the layout itself.
+
+## 6.2 Tracking Button Clicks
+> We want to show the time since the activity was displayed in the button caption,
+
+> Tapping the button should update the caption to show the now-current elapsed time.
+- This implies that:
+   - We can find when the button is clicked.
+   - We can set the `android:text` attribute at runtime with a generated value.
+
+### 6.2.1 The Classic Way
+1. To call **`findViewById()`** on the Activity to retrieve widgets loaded from your layout.
+2. To call **`setOnClickListener()`** on the Button to register an **OnClickListener**, whose **`onClick()`** method would get control when the user clicked the button.
+
+#### *Java*
+```java
+package com.mariamaged.simplebutton;
+
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+
+
+public class MainActivity extends AppCompatActivity {
+	private Button showElapsed;
+	private long startTimeMs = SystemClock.elapsedRealTime();
+	
+	@Override
+	protected void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.activity_main);
+		showElapsed = findViewById(R.id.showElapsed);
+		showElapsed.setOnClickListener(v -> updateButton());
+		updateButton();	
+	}
+
+	void updateButton() {
+		long nowMs = SystemClock.elapsedRealTime();
+		String caption = getString(R.string.elapsed, (nowMs - startTimeMs) / 1000);
+
+	    showElapsed.setText(caption);
+}
+}
+```
+- In **`onCreate()`**:
+   1. We first call **`setContentView()`** to tell the activity to display the UI that we have defined in the **activity_main** layout resource.
+   2. After that, we call **`findViewById()`**, which will look in the widgets defined from that **activity_main** resource for one with an **`android:id`** value of `showElapsed`.
+   3. We `hang` onto that in a Button field named showElapsed, so we do not have to keep looking it up via **`findViewById()`**.
