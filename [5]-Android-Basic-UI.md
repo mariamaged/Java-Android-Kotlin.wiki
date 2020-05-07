@@ -131,3 +131,64 @@
    - **(3)** "Layout" section.
    - **(4)** "Common Attributes" section.
 
+## 5. TextView
+> Like in most GUI toolkits, labels are bits of `text not editable directly by users`.
+- Typically, they are used to identify adjacent widgets 
+   - (e.g., a "Name: " label before a field where one fills in a name).
+- Or display other text of relevance to users.
+   - (e.g., messages in pop-up dialog).\
+&nbsp;
+- <u>Option 1:</u> you can create instances of **TextView** in your Java or Kotlin code by invoking a constructor, then use **`setText()`** methods to set the text to be displayed by the **TextView**.
+- <u>Option 2:</u> you can add a TextView element to the layout, with an **`android:text`** attribute to set the text of the label itself.
+
+### 5.1 Example Usage
+
+![enter image description here](https://lh3.googleusercontent.com/TY60pdqTfSUNKcF1hBkZWalcKuFML2NqKcw6X6tZjTZugFQufpl9LmTqu2GjROlCQ1n2c4Z4lLvq)
+
+- A TextView displays some text, set up by the **`android:text`** attribute.
+- Because of the `wrap_content values` for the `android:layout_width` and `android:layout_height` attributes, the size of the TextView will be determined by:
+   - The text we are putting in it (android:text).
+   - The font size of that text (android:textSize).
+   - The font style of that text (android:textStyle).
+   - Any padding we put in it (android:padding).
+
+### 5.2 Using the Layout
+
+##### *Kotlin*
+```kotlin
+package com.mariamaged.simpletext
+
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+
+class MainActivity : AppCompatActivity() {
+	override fun onCreate(savedInstanceState: Bundle) {
+		super.onCreate(savedInstanceState)
+		setContentView(R.layout.activity_main)
+}
+}
+```
+##### *Java*
+```kotlin
+package com.mariamged.simpletext;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.os.Bundle;
+
+public class MainActivity extends AppCompatActivity {
+	@Override
+	protected void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.activity_main);
+	}
+}
+```
+
+### 5.3 Notable TextView Attributes
+1. **`android:typeface`** to set the typeface to use for the label (e.g., monospace).
+2. **`android:textStyle`** to indicate that the typeface should be made **bold**, *italic*, or ***bold and italic (bold_italic).***
+3. **`android:textColor`** to set the color of the label's text. 
+   - In RGB hex format (e.g., #FF0000 for red).
+   - ARGB hex format (e.g., #88FF0000 for a translucent red).
+   - Or as a reference to a color resource (e.g., @color/colorAccent).
+
