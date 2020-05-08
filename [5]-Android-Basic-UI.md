@@ -228,7 +228,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 	private Button showElapsed;
-	private long startTimeMs = SystemClock.elapsedRealTime();
+	private long startTimeMs = SystemClock.elapsedRealtime();
 	
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -250,4 +250,80 @@ public class MainActivity extends AppCompatActivity {
 - In **`onCreate()`**:
    1. We first call **`setContentView()`** to tell the activity to display the UI that we have defined in the **activity_main** layout resource.
    2. After that, we call **`findViewById()`**, which will look in the widgets defined from that **activity_main** resource for one with an **`android:id`** value of `showElapsed`.
-   3. We `hang` onto that in a Button field named showElapsed, so we do not have to keep looking it up via **`findViewById()`**.
+   3. We `hang` onto that in a Button field named showElapsed, so we do not have to keep looking it up via **`findViewById()`**.\
+&nbsp;
+ - Then, we call **`setOnClickListener()`** on the Button.
+    1. Here, we are using a **Java lamda expression** that Java will convert into an **OnClickListener** for us.
+    2. With the body of the lamda expression being the body of the  **`onClick()`** method and being called when the user clicks the button.
+    3. There, we call an **`updateButton()`** method, which we also call from **`onCreate()`**.\
+&nbsp;
+- **`updateButton()`** uses **`SystemClock.elapsedRealTime()`** to get the number of milliseconds that have elapsed `since the device booted`.
+   1. **SystemClock** is a class supplied by the Android SDK that returns various time values that are tied to device activity.
+   2. We use that same **`elapsedRealTime()`** method to populate a startTimeMs field in the activity, which will record when the activity was displayed.
+   3. Hence, the number of milliseconds between the activity being displayed and now is a matter of subtracting `startTimeMs` from `nowMs`.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/vXvifpb61hRKKmcRUpDSIfI7SP0kbxouiZ6eEFr29Q0zYlRjhwosdi8xUc4WBlCi4svWoPGcK-He)\
+&nbsp;
+- **`getString()`** returns the value of a string resource, given the ID of that string resource.
+       1. String resources support the same placeholder patterns as does Java's **`String.format()`** method, which is largely the same as what you might use in C/C++ development.
+        2. Here, **%d** says "we will supply an integer to fill in here".\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/gMMcIrxW5hsfhoCzU1cs0Z8S2wpPPrrdqDHxiesnlIsRXWk1_FlRZdLRfAlZqw_gV-NKZmmI2Ky-)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/YUdUZQmsXU-j3-8gbkw5B8Dymz1q1zx998ElwALIx5FFVC-AQXkiBdyOdOSdeCLqVJYtqOz-NJKH)
+
+> Note that the Button changes size as the caption changes length.
+> > That is because Button uses `wrap_content` for its width, so as the content changes, so will the Button width.
+
+#### *Kotlin*
+```kotlin
+package com.mariamaged.simplebutton
+
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.appcompat.app.AppCompatActivity
+import kotlinx.android.synthetic.main.activity_main.*
+
+class MainActivity : AppCompatActivity() {
+	private val startTimeMs = SystemClock.elapsedRealtime()
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+		setContentView(R.layout.activity_main)
+		
+		showElapsed?.setOnClickListener{ updateButton() }
+		updateButton()
+	}
+
+	private fun updateButton() {
+		val nowMs = SystemClock.elpasedRealtime()
+		val caption = getString(R.string.elapsed, (nowMs - startTimeMs) / 1000)
+		showElapsed?.text = caption
+	}
+}
+```
+- One of the plugins that a Kotlin project gets by default is **`kotlin-android-extensions`**.
+- One thing that we get from this plugin is **"Kotlin synthetic accessors"**.
+  - The effect is that we can add an **import statement** that references our layout resource (`import kotlinx.android.synthetic.main.activity_main.*`, referencing the activity_main resource).
+  - With that, we get **`properties`** for each of the **`named widgets`** in the layout, such as showElapsed property.
+  - Under the covers, generated code will perform the **`findViewById()`** call for us.
+ - Those properties return **`nullable Kotlin types`**, as it is possible that we screwed up and are asking for widgets from the wrong layout.
+ - So, when we call functions on it - such as setOnClickListener()  - we need a safe call (e.g., showElapsed?.setOnClickListener(), showElapsed?.text).
+
+> Once again, we use a lamda expression to provide the View.OnClickListener implementation.
+
+### 6.2.2 The Legacy Way
+- Some really old samples will use a slightly different approach:
+   - Have some Java method on the activity that returns **`void`**, takes a **`View`** as a parameter, and is **`public`**.
+   - Have an **`android:onClick`** attribute on the **Button**, where the value of this attribute is the name of that Java method.
+> Android would then call that method when the user clicks the Button.
+
+ ## 7. The Curious Case of the Missing R
+ - The R class gets code generated by the IDE and build tools based on our current roaster of resources.
+ - Each resource gets a corresponding R values based on the type of the resource (R.layout, R.id, R.string, etc), and the name of the resource (R.layout.activity_main, R.id.showElapsed, R.string.elapsed, etc.).
+
+> Sometimes, when you are working on your Java or Kotlin code, you will run into cases where you cannot seem to use the R class to reference your resources. There are two main scenarios:
+ 1. The IDE says that it does not know what R is.
+ 2. The IDE says that it know what R is but does not recognize a particular 
