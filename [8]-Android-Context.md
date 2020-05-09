@@ -73,7 +73,8 @@ import static org.junit.Assert.*;
 public class ExampleInstrumentedTest {
 	@Test
 	public void useAppContext() {
-		Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();	
+		Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
+		
 		assertEquals("com.mariamaged.helloworld", appContext.getPackageName());	
 	}
 }
@@ -103,7 +104,7 @@ public class ExampleInstrumentedTest {
 - If you package assets this way with your app, calling **`getAssets()`** on a Context gives you an **AssetManager**.
 - From there, you can work with the assets, such as by calling **`open()`** to get an **InputStream** from which you can read an asset's content.
 
-### 3.3 Access to Root Directories
+### 3.2 Access to Root Directories
 - Resources and assets are packaged with the app.
 - Beyond those, we have the ability to write to files on the local filesystem and read them back later.
 - On the whole, this is **standard I/O** using **Java classes** like:
@@ -112,9 +113,30 @@ public class ExampleInstrumentedTest {
    - OutputWriter.
 > The big limitation is *where* we can read and write.
 
-### 3.4 Access to System Services
+### 3.3 Access to System Services
 - Lots of stuff used by your app is actually managed outside of your app.
 - For example, suppose that you want to find out the device's location.
-   - Your app code does not work with **GPS hardware directly**.
+   - Your app code does not work with `GPS hardware directly`.
    - Instead, it will work with a **`LocationManager`**, or something that wraps around a **`LocationManager`**.
-   - **LocationManager:** is a "system service", and in turn will talk to other parts of the OS that, eventually, work with the GPS hardware.
+   - **`LocationManager`:** is a **"System Service"**, and in turn will talk to other parts of the OS that, eventually, work with the GPS hardware.
+
+> Whenever you need access to a "system service", the typical approach to get one is to call **`getSystemService()`** on a Context.
+- Occasionally, there will be other approaches:
+   - Some system services have a function that you can use to get an instance by way of a Context, such as **`LayoutInflator.from()`**.
+   - Some system services have convenience functions on Context, such as **`getPackageManager()`** to get a **`PackageManager`** instance.
+
+
+## 4. Know Your Context
+> As your app grows, you will start to having classes that are not Android components and do not have direct access to some Context.
+> - Instead, they will be talking with your Web Services.
+> - Or storing things in a local database.
+> - Or performing any number of other tasks that are important for your app.
+
+- In an ideal world, few of these classes will need a Context.
+- For those that do, you will need to decide *what* Context they will use:
+
+| Use | Choice |
+|--|--|
+|     Do they take a Context as a **function parameter** for a particular operation. | So the caller chooses the Context. |
+|     Do they take a Context as a **constructor parameter**. | So the choice of Context has to take into account how long this object is needed. |
+|     Do they do something more elaborate. | Such as dependency injection. |
