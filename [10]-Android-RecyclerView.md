@@ -76,10 +76,10 @@ class MainActivityMaria : AppCompatActivity() {
         setContentView(R.layout.activity_main)  
   
         items.apply {  
-		    layoutManager = LinearLayoutManager(this@MainActivityMaria)  
+	    layoutManager = LinearLayoutManager(this@MainActivityMaria)  
             addItemDecoration(DividerItemDecoration(this@MainActivityMaria, DividerItemDecoration.VERTICAL))  
             adapter = ColorAdapter(layoutInflater).apply {  
-				 submitList(buildItems())  
+		submitList(buildItems())  
             }  
  }  }  
   
