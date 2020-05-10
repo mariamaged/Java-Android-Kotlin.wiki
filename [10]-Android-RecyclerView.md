@@ -76,10 +76,10 @@ class MainActivityMaria : AppCompatActivity() {
         setContentView(R.layout.activity_main)  
   
         items.apply {  
-	    layoutManager = LinearLayoutManager(this@MainActivityMaria)  
+ layoutManager = LinearLayoutManager(this@MainActivityMaria)  
             addItemDecoration(DividerItemDecoration(this@MainActivityMaria, DividerItemDecoration.VERTICAL))  
             adapter = ColorAdapter(layoutInflater).apply {  
-		submitList(buildItems())  
+			 submitList(buildItems())  
             }  
  }  }  
   
@@ -199,4 +199,37 @@ public class ColorViewHolderMariaa extends RecyclerView.ViewHolder {
     }  
 }
 ```
+#### 10.1 The Constructor
+- Something outside of the ViewHolder is responsible for setting up the visual representation and providing the **View** for it to our constructor.
+- Our **ColorViewHolder** is expecting this **View** to be the **`root`** of our **`row layout resource`**, so we can work with its contents.
+> The job of our constructor is to find the individual widgets that we need and configure them for our use.
+
+> The `Java code` uses **findViewById()** to access the swatch and label widgets.
+
+> The `Kotlin code` uses **Kotlin synthetic accessors (import kotlinx.andorid.synthetic.main.row.view.\*)** to access the contents of the row and assign them to individual properties.
+
+#### 10.2 The Toast
+- We also call **onClickListener()** on the row itself, to find out when it is clicked.
+- There, to provide feedback to the user, we show a **Toast**.
+> A Toast is a `transient message`, meaning that it displays and disappears on its own without user interaction.
+> > Moreover, it does not take focus away from the currently active Activity.
+
+    Steps to make a Toast:
+1. The Toast class offers a **static makeText()** method that accepts a (1) `String` or (2) `string resource ID` and returns a `Toast instance`.
+2. The makeText() method also needs the `Activity` (or other Context).
+3. The makeText() method also needs `Duration`.
+    - The duration is expressed in the form of the **LENGTH_SHORT** or **LENGTH_LONG** constants to indicate, on *relative basis*, how long the message should remain visible.
+4. Once your Toast is configured, call its `show()` method, and the message will be displayed.
+
+#### 10.3 The Binding
+- Other than needing to use the base class of **RecyclerView.ViewHolder**, there is **`no other particular protocol`** that is mandated between the *adapter* and the *view holder*.
+- However, at some point, our ViewHolder needs to be handed the data that it is supposed to represent in these widgets.
+
+> For that, ColorViewHolder has `bindTo()`.
+> > It takes a color integer and pours into the label and swatch widgets.
+
+![enter image description here](https://lh3.googleusercontent.com/owAtvgYs2EqrXbka_H-9wfsvLl_9_Wgk8PsFGHcX5z1dypHc-yIUTxuRsysITAIyjutogJYzL3F-)
+- The cryptic placeholder **(%1$08x)** means that we want to format the first parameter **(%1)** as an eight-digit hexadecimal value **(08x)**.
+- **setBackgroundColor()** takes a `randomly-generated color`, not a `color resource`, so we can just pass in the color integer.
+
 
