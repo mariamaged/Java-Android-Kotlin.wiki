@@ -199,7 +199,7 @@ public class ColorViewHolderMariaa extends RecyclerView.ViewHolder {
     }  
 }
 ```
-#### 10.1 The Constructor
+### 10.1 The Constructor
 - Something outside of the ViewHolder is responsible for setting up the visual representation and providing the **View** for it to our constructor.
 - Our **ColorViewHolder** is expecting this **View** to be the **`root`** of our **`row layout resource`**, so we can work with its contents.
 > The job of our constructor is to find the individual widgets that we need and configure them for our use.
@@ -208,7 +208,7 @@ public class ColorViewHolderMariaa extends RecyclerView.ViewHolder {
 
 > The `Kotlin code` uses **Kotlin synthetic accessors (import kotlinx.andorid.synthetic.main.row.view.\*)** to access the contents of the row and assign them to individual properties.
 
-#### 10.2 The Toast
+### 10.2 The Toast
 - We also call **onClickListener()** on the row itself, to find out when it is clicked.
 - There, to provide feedback to the user, we show a **Toast**.
 > A Toast is a `transient message`, meaning that it displays and disappears on its own without user interaction.
@@ -221,7 +221,7 @@ public class ColorViewHolderMariaa extends RecyclerView.ViewHolder {
     - The duration is expressed in the form of the **LENGTH_SHORT** or **LENGTH_LONG** constants to indicate, on *relative basis*, how long the message should remain visible.
 4. Once your Toast is configured, call its `show()` method, and the message will be displayed.
 
-#### 10.3 The Binding
+### 10.3 The Binding
 - Other than needing to use the base class of **RecyclerView.ViewHolder**, there is **`no other particular protocol`** that is mandated between the *adapter* and the *view holder*.
 - However, at some point, our ViewHolder needs to be handed the data that it is supposed to represent in these widgets.
 
@@ -231,5 +231,70 @@ public class ColorViewHolderMariaa extends RecyclerView.ViewHolder {
 ![enter image description here](https://lh3.googleusercontent.com/owAtvgYs2EqrXbka_H-9wfsvLl_9_Wgk8PsFGHcX5z1dypHc-yIUTxuRsysITAIyjutogJYzL3F-)
 - The cryptic placeholder **(%1$08x)** means that we want to format the first parameter **(%1)** as an eight-digit hexadecimal value **(08x)**.
 - **setBackgroundColor()** takes a `randomly-generated color`, not a `color resource`, so we can just pass in the color integer.
+
+### 10.4 The Adapter
+- **Adapter pattern:** an adapter takes data and adapts it for some role.
+  - In our case, an Adapter takes some collection of data and uses it to define the visual representation of that data, in the form of **`View`** and **`ViewGroup`** objects.
+
+> Our Adapter - named ColorAdapter- will use the `row layout` that we defined earlier to define the visual representation of each piece of data.
+> > ColorAdapter uses our `ColorViewHolder` to manage the actual widgets.
+
+#### *Kotlin*
+```kotlin
+import android.view.LayoutInflater  
+import android.view.ViewGroup  
+import androidx.recyclerview.widget.DiffUtil  
+import androidx.recyclerview.widget.ListAdapter  
+  
+  
+class ColorAdapterMaria(private val inflater: LayoutInflater) :  
+    ListAdapter<Int, ColorViewHolder>(ColorDiffer) {  
+    override fun onCreateViewHolder(  
+        parent: ViewGroup,  
+        viewType: Int  
+    ) = ColorViewHolder(inflater.inflate(R.layout.row, parent, false))  
+  
+    override fun onBindViewHolder(holder: ColorViewHolder, position: Int) = holder.bindTo(getItem(position))  
+  
+    private object ColorDiffer: DiffUtil.ItemCallback<Int> () {  
+        override fun areItemsTheSame(oldColor: Int, newColor: Int)  = oldColor == newColor  
+        override fun areContentsTheSame(oldColor: Int, newColor: Int) = areItemsTheSame(oldColor, newColor)  
+    }  
+}
+```
+
+#### 10.4.1 The Base Class
+> When we created ColorViewHolder, we directly extended RecyclerView.ViewHolder.
+- You can do the same thing with **RecyclerView.Adapter**, having your class (e.g., ColorAdapter) extend it directly.
+- In this case, we are using **ListAdapter**, a *`supplied partial implementation`* of **RecyclerView.Adapter** that knows how to work with lists of data.
+
+> **<u>Note 1:</u>** There are two things named ListAdapter in the Android SDK.
+> > We are using `androidx.recyclerview.widget.ListAdapter`, which works with RecyclerView.\
+>\
+>The `android.widget.ListAdapter` interface is designed for use with the older AdapterView family of widgets, such as ListView.
+
+> **<u> Note 2:</u>** ListAdapter uses **generics** and takes two data types:
+> - The `type of data` for `individual elements` in the list to be shown (in our case, a Java Integer or Kotlin Int).
+> - The `RecyclerView.ViewHolder` class that we want to use for the items in the list (in our case, ColorViewHolder).
+
+#### 10.4.2 The Constructor and the Differ
+- The ListAdapter constructor requires an implementation of a **DiffUtil.ItemCallback** object.
+
+> Part of what ListAdapter does for us is help deal with changes to our list of data.
+- This app, as it stands, only shows one set of random numbers in the list.
+   - But, suppose we had a button that allowed the user to add more numbers.
+- We would need our RecyclerView.Adapter to be able to show both the old numbers and the new numbers.
+> ListAdapter has all the smarts to handle that for us as efficiently as possible.
+> > However, ListAdapter knows nothing about our data and our visual representation of that data, and knowing more about these things helps with efficiency.\
+> \
+> **DiffUtil.ItemCllback** is our way of teaching **ListAdapter** more about our data.
+- Specifically, a **DiffUtil.ItemCallback** has two Java methods or Kotlin functions:
+
+|Method/ Function Name| What it Takes as Parameters |  | 
+|--|--|--|
+| `areItemsTheSame()`  | Takes in two pieces of data from our lists (old and changed) | If they are the `actual same thing`  | 
+|`areContentsTheSame()`  | takes in two pieces of data | If their `visual representation` will be the same when the data is rendered on the screen |
+
+- We use ColorDiffer in our ColorAdapter constructor, so now **ListAdapter** knows about how to compare our colors.
 
 
