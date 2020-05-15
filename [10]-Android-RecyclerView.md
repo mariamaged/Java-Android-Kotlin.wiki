@@ -355,10 +355,12 @@ class ColorAdapterMaria(private val inflater: LayoutInflater) :
        navigation actions.
 
 ![enter image description here](https://lh3.googleusercontent.com/LL_Qq8IKoqoW1LNQev_2RDVY8_c2ekWv5QE3PrAucobZDCGBaio2pfF6E8k-35ELNFxnuhG5IyvO)
+
 2. `Android 9.0` added another option for users: a `two-button nav`, where "home" and "overview" actions were handled by gestures on central pill affordane.\
 &nbsp;
 
 ![enter image description here](https://lh3.googleusercontent.com/7TlfiKxVDgMyq8XqGIFOhvpBrBzsit6H6M99z27X0KW4tKF2mAC8SR2O40LCqxILl5R20XZGu4VU)
+
 3. `Android 10` deprecates that two button nav but adds a new nav option that is based on gestures:\
 &nbsp;
 
@@ -377,6 +379,16 @@ class ColorAdapterMaria(private val inflater: LayoutInflater) :
    - While simple taps will be passed through to your app from these system edge areas, anything else is indeterminate.
 > For example, suppose that you have a `RecyclerView` that goes all the way to the bottom of the screen.
 > - Based on a `subtle` and `invisible` **line of demarcation**, the same gesture might either scroll your RecyclerView or take the user to the home screen.
+> - Those are substantially different results for the same gesture, applied in slightly different locations.
+
+    Solution 1: There's a way that you can tell the system to ignore "back"
+    gestures and pass those along to your app.
+- The user may not know how to exit this screen and may get frustrated as a result.
+- This approach may not be honored by manufacturer-specific nav schemes.
+***
+
+    Solution 2: Avoiding the edges.
+- The OS informs your app about **"window insets"**, to indicate areas where the system will steal your touch events.
 
 
 
