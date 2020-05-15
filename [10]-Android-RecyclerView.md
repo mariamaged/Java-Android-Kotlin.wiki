@@ -8,13 +8,13 @@
 - Each widget- TextView, Button, RecyclerView, etc.-takes up around `1KB` of memory, not counting its `content` (text, image, whatever).
 - On Android, the amount of memory your app can use is limited.
     - On very old or very cheap devices, it might be as little as `16MB`, though higher values (e.g., `32MB`, `48MB`) are bit more common today.
-    - Having *`one screen`* use several MB of memory will be a problem for apps that have a lot of screens, particularly if many of those screens will have their own long lists.
+    - Having `one screen` use several MB of memory will be a problem for apps that have a lot of screens, particularly if many of those screens will have their own long lists.
 
 ## 2. Enter RecyclerView
 > RecyclerView, on its own, does very little other than help manage view recycling (e.g. row recycling of a vertical list).
 - It delegates almost everything else to other classes, such as:
    - A **layout manager**, responsible for organizing the view into various structures (vertical list, grid, staggered grid, etc.).
-   - An **item decorator**, responsible for applying `effects` and `light positioning` to the views, such as adding divider lines between rows in a vertical list.
+   - An **item decorator**, responsible for applying `effects` and `light positioning` to the views, such as adding `divider lines` between rows in a vertical list.
    - An **item animator**, responsible for `animated effects` as the model data changes.
 
 > Through "adapter" and "viewholder" classes, we teach RecyclerView what should go into the list rows, grid cells, or whatever.
@@ -42,7 +42,7 @@
 - **View:**
    - View is literally referring to `android.view.View`, the root class of all widgets and containers.
    - View is not used all that often, as it does not render anything in the foreground: no text, no image, etc.
-   - However, it can have a `background color`, so the primary usage of View is for *lines*, *boxes*, and other shaded areas that have no children.
+   - However, it can have a `background color`, so the primary usage of View is for *lines*, *boxes*, and other *shaded areas* that have no children.
    - In this case, we are using it for the `color swatch` seen on the `left side` of the row.
 - **TextView:**
   - It will be used to show the hexadecimal number that we randomly generate and are using for that color.
@@ -130,12 +130,12 @@ public class MainActivityMariaa extends AppCompatActivity {
    - For that, we can use a **LinearLayoutManager**.
 - If you do not want a vertically-scrolling list, you could use:
    - **GridLayoutManager**, which implements a `two-dimensional` `vertically-scrolling` list.
-   - **StaggeredGridLayoutManager**, which implements a "staggered grid", which has columns of columns, but where the cells do not have to all have the same size.
-- In addition, it is possible to create your own **`RecyclerView.LayoutManager`**, or use ones from third-party libraries.
+   - **StaggeredGridLayoutManager**, which implements a "staggered grid", which has columns of cells but where the cells do not have to all have the same size.
+- In addition, it is possible to create your own **`RecyclerView.LayoutManager`**, or use ones from **`third-party libraries`**.
 
 ## 8.0 The Divider
 - The primary one offered by the RecyclerView library is **DividerItemDecoration**, which draws a `thin line` for you.
-- DividerItemDecoratio can be used both for the normal *`vertically-scrolling list`* and for the less-common *`horizontally-scrolling list`*.
+- DividerItemDecoration can be used both for the normal *`vertically-scrolling list`* and for the less-common *`horizontally-scrolling list`*.
    - Hence, we need a way to tell DividerItemDecoration which way to draw the divider line.
    - For *`vertically-scrolling`* list, we need a divider configured for each list, so we pass **DividerItemDecoration.VERTICAL**.
 
@@ -297,4 +297,87 @@ class ColorAdapterMaria(private val inflater: LayoutInflater) :
 
 - We use ColorDiffer in our ColorAdapter constructor, so now **ListAdapter** knows about how to compare our colors.
 
+#### 10.4.3 onCreateViewHolder
+- Any **RecyclerView.Adapter** needs to know how to do two other things:
+   1. Create the ViewHolder that we want, including setting up its UI.
+   2. Bind data from our collection to ViewHolder instances as they are displayed on the screen.
 
+> onCreateViewHolder handles the first of these.
+- It creates instances of **ColorViewHolder** and returns them.
+- However, ColorViewHolder wants the View that represents the UI for the row in the list.
+   - That UI is defined in the row layout resource.
+   - We need some way to get a View for a layout resource.
+> So, our ColorAdapter takes in a LayoutInflater object.
+> > LayoutInflater knows how to "inflate" layout resources.
+- In Android, inflate means:
+   - Walk a tree of XML elements in an XML resource.
+   - Create Java objects for each element in that tree.
+   - Stitch those objects together into their own tree structure, mirroring the tree defined in the XML.
+   - Return the Java object representing the root of the tree.
+- LayoutInflator has a few **`inflate()`** methods, taking different parameters.
+   - They all do the same basic thing: "inflate" the layout into a View hierarchy.
+- The particular **`inflate()`** that you will use most often takes three parameters:
+   - The **resource ID** of the layout that you want to inflate.
+   - The **ViewGroup** that the widgets in that layout will eventually be added to.
+   - **false** to say "but please do not add them to the parent right away" (something else will happen when appropriate, `RecyclerView` and `LinearLayoutManager` in this case).
+
+
+#### 10.4.4 onBindViewHolder()
+- **ListAdapter** gives us a **`getItem()`** method that we can use to get our `color` for a `given position`.
+- We then just call **`bindTo()`** on the ColorViewHolder, and ColorViewHolder takes it from there.
+
+#### 10.4.5 Applying the ColorAdapter
+> To make use of the ColorAdapter, we first need to give it some colors to display.
+- **Subclasses** of **`ListAdapter`** have a **`submitList()`** method that you can use for that.
+- You provide a list of your data, such as the results of out buildItems call.
+
+## 11. What About ListView?
+- **ListView** is a `subclass` of **AdapterView**.
+   - The **AdapterView** family of classes is the `percursor` to **RecyclerView**.
+> Almost every AdapterView subclass that is part of the Android SDK could be replaced by RecyclerView.
+> 1. `ListView` and `GridView` can be replaced very easily.
+>2. `Gallery` could take a bit more work.
+> 3. Many third-party libraries exist for implementing tree structures - parents with children, like a directory tree - in RecyclerView, to replace `ExpandableListView`.
+> 4. The main exception is `Spinner`, which implements a drop-down list.
+>  - RecyclerView cannot reproduce this sort of widget directly, though it can be used as part of some larger replacement.
+
+
+## 12. Gesture Navigation and Scrolling Widgets
+> Some Android users - including many who purchase an `Android 10+` device - will wind up using a "gesture" form of system navigation.
+> - This can interfere with `scrolling widgets`, like a **RecyclerView**.
+
+### 11.1 A Tale of Three (or More) Nav Patterns
+1. Way back in the beginning, navigation actions were handled by hardware buttons.
+    - `Android 3.0` introduced the notion of a `"navigation bar" (nav bar)` for handling:
+       -  Home.
+       - Back.
+       - Overview.
+       navigation actions.
+
+![enter image description here](https://lh3.googleusercontent.com/LL_Qq8IKoqoW1LNQev_2RDVY8_c2ekWv5QE3PrAucobZDCGBaio2pfF6E8k-35ELNFxnuhG5IyvO)
+2. `Android 9.0` added another option for users: a `two-button nav`, where "home" and "overview" actions were handled by gestures on central pill affordane.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/7TlfiKxVDgMyq8XqGIFOhvpBrBzsit6H6M99z27X0KW4tKF2mAC8SR2O40LCqxILl5R20XZGu4VU)
+3. `Android 10` deprecates that two button nav but adds a new nav option that is based on gestures:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/DoYPczmgdZZlMGMsCYwl3tJa3-n6w2TlvevkyJDxR3xZA5rZWc0Y31-ME7GAvMnKOY4bFt8CFKUO)
+- Users can choose among those by visiting **Settings > System > Gestures > "System navigation"**:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/Ke72fvWwdlzCYjH6mO37V9tFJnf0BYdMxj1_pYl4KH5s2Jh8iAx3V6Dm7ALzQkHUrcf3dlAkjY-B)
+> **<u>Note:</u>** not all users will have access to all of these options.
+> - Pixel 4 users, for example, cannot choose the two-button nav option. 
+
+### 12.1 Impact on Apps
+- The system **"steals"** touch events for apps to handle these navigation gestures.
+   - If your app relies upon touch events near the edges, you may run into problems.
+   - In particular, the user may get confused when trying to use your app, trying to `apply your gestures` and winding up with `system responses`.
+   - While simple taps will be passed through to your app from these system edge areas, anything else is indeterminate.
+> For example, suppose that you have a `RecyclerView` that goes all the way to the bottom of the screen.
+> - Based on a `subtle` and `invisible` **line of demarcation**, the same gesture might either scroll your RecyclerView or take the user to the home screen.
+
+
+
+             
