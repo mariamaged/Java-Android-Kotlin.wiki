@@ -40,3 +40,51 @@
    - **US English** has much common with **UK English**, but not everything (e.g., "color" versus "colour").
    - **French** as spoken in **France** differs somewhat from French as spoken in the **Quebec** province of Canada.
    - **Spanish** as spoken in **Spain** differs somewhat from Spanish as spoken in **Mexico**.
+- To address this, Android supports two different systems for **`regional localization`**.
+1. The classic approach was to add an **`ISO-3166-1 alpha-2`** code after the language code and `prefixed` by `r` for ("region").
+    - For example, US English is res/values-en-rUS.
+    - While UK English is res/values-en-rGB.
+2. `Android 7.0` and higher support **BCP 47 language and locale values** as an alternative system.
+    - Those get an overall b+prefix, to distinguish them from other resource set qualifiers.
+       - English is res/values-b+en/.
+      - US English is res/values-b+en+US/.
+      - UK English is res/values-b+en+GB/.
+    - However, this system has not been as popular, in part because we have so much history with the original system.\
+&nbsp;
+- In either case, string resource sets are **`additive`**.
+- You `do not need` to have a **full set** of US English strings *and* a full set of UK English strings to support **full localization**, because many of these will be common.
+- Plus, you can choose one of the regions to be the default for a particular language, so you only need resource sets and overrides for the specific strings that you need for the specific locales that concern you.\
+&nbsp;
+- So, for example, you could have:
+   - US English strings in `res/values/` as the overall default for your app.
+   - UK English strings in `res/values-en-rGB/`, for the handful of strings that you need where the British spelling or term differs from the US version.
+   - Mexican Spanish strings in `res/values-es/`.
+   - Spain Spanish strings in `res/values-es-rES`, for the handful of strings that you need where the Spain localization differs from the Mexican localization.
+
+### 3.2 Screen Size and Orientation
+> Web content nowadays uses **CSS media queries** to have different layout rules based on screen size, typically screen width.
+
+- There are three three families of qualifiers that you can use:
+   - **-wNNNdp**, for some number of NNN, means use these resources when the current width of the screen is NNN density-independent pixels (dp) or larger.
+   - **-hNNNdp**, for some number NNN, means "use these resources when the current height of the screen is NNN dp or larger".
+   - **-swNNNdp** means use "use these resources when the *smallest width* of the screen, in any orientation, is NNN dp or larger.
+- The difference between **-wNNNdp** and **-swNNNdp** is that -wNNNdp is based on the *current* width, and the current width of a device depends on the its **`orientation`**.
+- **-swNNNdp**, by contrast, cares only what the length of the shorter screen dimension is ("smallest width") and therefore is independent of orientation.
+- So you could have:
+   - `res/layout/` for layout resources aimed at smaller screens.
+   - `res/layout-w640dp/` for layout resources aimed at screens whose current width is 4" (640 dp) or larger.
+   - `res/layout-w1120dp/` for layout resources aimed at screens whose current width is 7" (1120dp) or larger.
+
+#### 3.2.1 What About res/layout-large?
+- You will see references to other size-related resource qualifiers:
+    - -small.
+    - -normal.
+    - -large.
+    - -xlarge.
+- This was the `original system` used by Android.
+- However, it was `not` very `flexible`.
+- `Android 3.2` added the system described above, and so most modern Android developments should use that system.
+
+#### What About res/layout-land?
+- Similarly, you will see references to a -land suffix to be used for landscape resources.
+- So, `res/layout/` would be used for portrait layouts and `res/layout-land/` would be used for landscape layouts.
