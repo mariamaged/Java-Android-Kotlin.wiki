@@ -131,3 +131,61 @@
 1. First, Android tosses out ones that are specifically invalid.
     - So, for example, if the language of the device is **-ru**, Android will ignore resource sets that specify other language (e.g., **-zu**).
     - The exceptions to this are density qualifiers and screen size qualifiers.
+2. Then, Android chooses the resource set that has the desired resource and has *the most important distinct qualifier*.
+   - Here, by **important**, we mean the one that appears left-most in the directory naming rules.
+   - And by **distinct**, we mean where no other resource set has the qualifier.
+   - If `there is no specific resource set that matches`, Android chooses the **`default set`** - the one that has no suffixes on the directory name (e.g., res/layout/). 
+
+## Scenario #1: Something Simple
+- Let's suppose that we have a `main.xml` layout resource in:
+   - res/layout-w640dp/
+   - res/layout/
+- When we call **`setContentView(R.layout.main)`**, Android will choose the main.xml in res/layout-w640dp/ if the device's current width is 640dp or larger.
+   - That particular resource is **valid** in that case, and it has the most important distinct qualifier (-w640dp).
+- If the device has a smaller current width, though, the `res/layout-w640dp/` resource set **does not qualify**, and so it is ignored.
+   - That leaves us with `res/layout/`, so Android uses that main.xml version.
+
+## Scenario #2: Disparate Resource Set Categories
+- It is possible, yet bizarre, for you to have a project with main.xml in:
+   - res/layout-en/
+   - res/layout-w640dp/
+   - res/layout/
+- In this case, if the device's locale is set to be English, Android will choose `res/layout-en/`, regardless of the orientation of the device.
+   - That is because **`-en`** is a more important resource set qualifier - "Language and region" appears higher than does "available width".
+- If the device is `not set for English`, though, Android will toss out that resource set, at which point the decision-making process is the same Scenario #1 above.
+
+## Scenario #3: Multiple Qualifiers
+- Now, let's envision a project with main.xml in:
+   - res/layout-en/
+   - res/layout-w640dp-v21/
+   - res/layout/
+- In this case, language is more important than either screen orientation or Android API level, so the decision making is similar to Scenario #2 above.
+
+## Scenario #4: Multiple Qualifiers, Revisted
+- Let's change the resource mix, so now we have a project with main.xml in:
+   - res/layout-w640dp-night/
+   - res/layout-w640dp-v21/
+   - res/layout/
+- Here, while -w640dp is the most important resource set qualifier, it is not distinct - we have more than one resource set with -w640dp.
+   - Here, we need to check which is the next-most resource set qualifier.
+   - In this case, that is **-night**, as night mode is a more important category than is Android API level, and so Android will choose `res/layout-w640dp/night/` if the device is in night mode.
+   - Otherwise, it will choose `res/layout-w640dp-v21/` if the device is running API level 21 or higher.
+- If the device is (1) `not in night mode` and (2) `is not running API level 21 or higher` - or if the device is (3) `less than 4" wide at present` - Android will go with res/layout/.
+
+## Scenario #5: Screen Density
+- Android will ***always accept*** a resource set that contains a screen density, *even if it does not match the density of the device*.
+- If there is an **exact density match**, of course, Android used it.
+- Otherwise, it will use what it feels is the ***next-best match***, based upon 
+  -  How far off it is from the device's actual density.
+  - Whether the other density is higher or lower than the device's actual density.
+> The reason for this is that for drawable and mimap resources, Android will **`downsample`** or **`upsample`** the image automatically, so the drawable will appear to be the right size, even though you did not provide an image the specific density.
+
+- The catch is two-fold:
+    1. Android applies this logic to all resources, not just drawables and mimaps, so even if there is no exact density match, on say, a layout, Android will still choose a resource from another density bucket for the layout.
+  2. As a side-bucket of the previous bullet, if you include a density resource set qualifier, Android will ignore any lower-priority resource set qualifiers (unless there are multiple directories with the same density resource set qualifier, in which case the lower-priority qualifiers serve as the "tiebreaker").\
+&nbsp;
+- So, now let's pretend that our project has main.xml in:
+   - res/layout-mdpi/
+   - res/layout-nonav/
+   - res/layout/
+- Android will choose **`res/layout-mdpi`**, even for **`-hdpi`** devices that do not have a "non-touch navigation method".
