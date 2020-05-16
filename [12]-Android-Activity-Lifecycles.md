@@ -66,7 +66,7 @@
    - Chain to the superclass **`before`** doing your own work for the creation methods (onCreate(), onStart(), onResume()).
    - Chain to the superclass **`after`** doing your own work for the destruction set of methods (onPause(), onStop(), onDestroy()).
 
-## 6. Context Anti-Pattern: Outliving It
+## 5. Context Anti-Pattern: Outliving It
 ```kotlin
 private lateinit var doNotDoThis: View
 
