@@ -65,11 +65,11 @@
 > Web content nowadays uses **CSS media queries** to have different layout rules based on screen size, typically screen width.
 
 - There are three three families of qualifiers that you can use:
-   - **-wNNNdp**, for some number of NNN, means use these resources when the current width of the screen is NNN density-independent pixels (dp) or larger.
+   - **-wNNNdp**, for some number of NNN, means "use these resources when the current width of the screen is NNN density-independent pixels (dp) or larger".
    - **-hNNNdp**, for some number NNN, means "use these resources when the current height of the screen is NNN dp or larger".
-   - **-swNNNdp** means use "use these resources when the *smallest width* of the screen, in any orientation, is NNN dp or larger.
-- The difference between **-wNNNdp** and **-swNNNdp** is that -wNNNdp is based on the *current* width, and the current width of a device depends on the its **`orientation`**.
-- **-swNNNdp**, by contrast, cares only what the length of the shorter screen dimension is ("smallest width") and therefore is independent of orientation.
+   - **-swNNNdp** means use "use these resources when the *smallest width* of the screen, in any orientation, is NNN dp or larger".
+- The difference between **-wNNNdp** and **-swNNNdp** is that -wNNNdp is based on the **`current width`**, and the current width of a device depends on the its **`orientation`**.
+- **-swNNNdp**, by contrast, cares only what the length of the shorter screen dimension is ("smallest width") and therefore is **`independent of orientation`**.
 - So you could have:
    - `res/layout/` for layout resources aimed at smaller screens.
    - `res/layout-w640dp/` for layout resources aimed at screens whose current width is 4" (640 dp) or larger.
@@ -85,6 +85,49 @@
 - However, it was `not` very `flexible`.
 - `Android 3.2` added the system described above, and so most modern Android developments should use that system.
 
-#### What About res/layout-land?
+#### 3.2.2 What About res/layout-land?
 - Similarly, you will see references to a -land suffix to be used for landscape resources.
-- So, `res/layout/` would be used for portrait layouts and `res/layout-land/` would be used for landscape layouts.
+   - So, `res/layout/` would be used for **portrait layouts** and `res/layout-land/` would be used for **landscape layouts**.
+   - While `-land` exists and can be used, you will not see it quite as much as you might have in the early days of Android development.
+
+### 3.3 API Level
+- **-vNN**, for some value of NN, means "use these resources on devices running API level NN or higher.
+   - So, `res/drawable-v24/` will be used on API Level 24+ devices and will be *ignored on older devices*.
+
+### 3.4 Screen Density
+- Similarly, we saw various mimap directories, like `res/mimap-hdpi/` and `res/mimap-xhdpi/`.
+   - This too follows the same resource set system, where:
+      -  **-hdpi** says "these resources were optimized for HDPI screens".
+      - **-xhdpi** says "these resources were optimized for XHDPI screens".
+
+> **<u>Note:</u>** older devices will not crash if they encounter qualifiers that were introduced in later versions of Android and will simply ignore them instead.
+
+## 4. Resource Set Rules
+> Where things start to get complicated is when you need to use multiple disparate criteria for your resources.
+
+#### *Example*
+- Suppose that you have drawable resources  that are `local-dependent`, because they tie into local icongraphy (e.g., roadside traffic signs).
+- You may want to have resource sets of drawables tied to ***language***, so you can substitute in ***different images*** for ***different locales***.
+- However, you might also want to have these images vary by density, using higher-resolution images on higher-density devices, so the images all come out around the same physical size.
+- To do that, you would wind up with directories with multiples resource set qualifiers, such as:
+    - res/drawable-ldpi/
+    - res/drawable-mdpi/
+    - res/drawable-hdpi/
+    - res/drawable-xhdpi/
+    - res/drawable-en-rGB-ldpi/
+    - res/drawable-en-rGB-mdpi/
+    - res/drawable-en-rGB-hdpi/
+    - res/drawable-en-rGB-xhdpi/
+- With the default language being, say, US English, using an American set of icons.\
+&nbsp;
+- Once you get into these sorts of situations, though, a few rules come into play, such as:   
+    - The **configuration options** (e.g., -en) have a **particular order precedence**, and they must appear in the directory name in that order.
+    - There can only be **one value** of each configuration option category per directory.
+
+***
+
+    Given that you can have N different definitions of a 
+    resource, how does Android choose the one to use?
+1. First, Android tosses out ones that are specifically invalid.
+    - So, for example, if the language of the device is **-ru**, Android will ignore resource sets that specify other language (e.g., **-zu**).
+    - The exceptions to this are density qualifiers and screen size qualifiers.
