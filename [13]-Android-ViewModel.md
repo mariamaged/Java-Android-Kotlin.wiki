@@ -118,6 +118,151 @@ items.apply {
 - Since our **ColorViewModel** holds our data, our `data` is `retained` across the configuration change, so we have the same numbers in both the old and new activity.
 
 ## 7. ViewModel and the Lifecycle
+- Our **MainActivity** also has calls to **Log.d()** in the main lifecycle functions.
+### 7.1 Code
+##### *Java*
+```java
+package com.mariamaged.viewmodel;
+
+import android.os.Bundle;
+import android.util.Log;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.DividerItemDecoration;
+
+public class MainActivity extends AppCompatActivity {
+	private static final String TAG = "ViewModel";
+	@Override
+	protected void onCreate(Bundle savedInstanceState) {	
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.activity_main);
+
+		RecyclerView items = findViewByid(R.id.items);
+		ColorViewModel vm = new ViewModelProvider(this).get(ColorViewModel.class);
+		ColorAdapter adapter = new ColorAdapter(getLayoutManager());
+
+		adapter.submitList(vm.numbers);
+		items.setLayoutManager(new LinearLayoutManager(this));
+		items.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+		items.setAdapter(adapter);
+
+		Log.d(TAG, "onCreate() called!");
+	}
+
+	@Override
+	protected void onStart() {
+		super.onStart();
+		Log.d(Tag, "onStart() called");
+	}
+
+	@Override
+	protected void onResume() {
+		super.onResume();
+		Log.d(TAG, "onStart() called!");
+	}
+
+	@Override
+	protected void onPause() {
+		Log.d(TAG, "onPause() called!");
+
+		super.onPause();
+	}
+
+	@Override
+	protected void onStop() {
+		Log.d(TAG, "onStop() was called!");
+		
+		super.onStop();
+	}
+
+	@Override
+	protected void onDestroy() {
+		Log.d(TAG, "onDestroy() was called!");
+		
+		super.onDestroy();
+	}
+}
+```
+
+
+```kotlin
+package com.mariamaged.viewmodel
+
+import android.os.Bundle
+import android.util.Log
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.android.synthetic.main.activity_main.*
+
+private const val TAG = "ViewModel"
+
+class MainActivity : AppCompatActivity() {
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+		setContentView(R.layout.activity_main)
+
+		val vm: ColorViewModel = by viewModels()
+		
+		items.apply {
+			layoutManager = LinearLayoutManager(this@MainActivity)
+			addItemDecoration(DividerItemDecoration(this@MainActivity, DividerItemDecoration.VERTICAL))
+			adapter = ColorAdapter(layoutInflater).apply {
+			submitList(vm.colors)
+		}
+	}
+	Log.d(TAG, "onCreate() was called!")
+}
+
+	override fun onStart() {
+		super.onStart()
+		
+		Log.d(TAG, "onStart() was called")
+	}
+
+	override fun onResume() {
+		super.onResume()
+		
+		Log.d(TAG, "onResume() was called!")
+	}
+
+	override fun onPause() {	
+		super.onPause()
+		
+		Log.d(TAG, "onPause() was called!")
+	}
+
+	override fun onStop() {
+		super.onStop()
+		
+		Log.d(TAG, "onStop() was called!")
+	}
+
+	override fun onDestroy() {
+		super.onDestroy()
+
+		Log.d(TAG, "onDestroy() was called!")
+	}
+}
+```
+### 7.2 Log Results
+
+    After the activity is launched.
+![enter image description here](https://lh3.googleusercontent.com/EtQZ12Xl8Ot37zEGE71gzd7nEt6IZz2fl0BEV2uAhREULkPu_rWlDGkQM5IjhyVMXD74itsFIwBe)
+
+***
+
+    Rotating the screen (configuration changes).
+![enter image description here](https://lh3.googleusercontent.com/rdouQJpKVb2AibVJLH3xL6KqC04XygZayb-cF1bIF5o_f_gVIKh-B7QLzNbwRi4PYeAlts7-2UKM)
+
+***
+
+    Pressing the BACK button.
+
+![enter image description here](https://lh3.googleusercontent.com/qj_xr3hKKmu9O2aW4Vije_O3sAfWHqlUuGX8RU4SQ34GXivSJF5BEjCCEsVafvA5RiMoVjNzEGBe)
 
 
 
