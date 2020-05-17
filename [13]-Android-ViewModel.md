@@ -25,4 +25,99 @@
 ## 4. Applying ViewModel
 ### 4.1 The Dependencies
 - You will need to add a dependency on **androidx.lifecycle:lifecycle-extensions** to your project, in order to be able to create ViewModel instances in your activities.
-- Kotlin developers will also want to add **androidx.lifecycle:lifecycle-viewmodel-ktx** as a dependency.
+- Kotlin developers will also want to add **androidx.lifecycle:lifecycle-viewmodel-ktx** as a dependency.  
+   - This adds a few Kotlin-specific extension functions associated with ViewModel and related classes.
+- Kotlin developers also will want to add **androidx.fragment:fragment-ktx** and **androidx.activity:fragment.ktx** as depedencies.
+     - These add some Kotlin-specific extension functions to `Activity` and `Fragment`, respectively, including ones that we will use when working with ViewModel.\
+&nbsp;
+##### *Kotlin Project*
+![enter image description here](https://lh3.googleusercontent.com/7qlL5b5Sga80hZAr87h7j7tpi3KNGF3KQwx3gZh_UX5mfk0q7--m3AWZk4PozcM_GHcOUm7GTD7k)
+
+##### *Java Project*
+![enter image description here](https://lh3.googleusercontent.com/EOcAxC-DKRl2g95Hc0R1MJ8MeDMXtuxQLU6LigNsqGkcUGukI2YE50toWuxzXADz7qGq0DsUIHVI)
+
+### 4.2 The ViewModel
+##### *Java Class*
+```java
+package com.mariamaged.viewmodel;
+
+import java.util.ArrayList;
+import java.util.Random;
+import androidx.lifecycle.ViewModel;
+
+public class ColorViewModel extends ViewModel {
+	private final Random random = new Random();
+	final List<Integer> numbers = buildItems();
+
+	private List<Integer> buildItems() {
+		ArrayList<Integer> result = new ArrayList<>(25);
+		for(int i = 0; i < 25; i++) result.add(random.nextInt());
+		return result;
+	}
+}
+```
+##### *Kotlin*
+```kotlin
+package com.mariamaged.viewmodel
+
+import androidx.lifecycle.ViewModel
+import java.util.*
+
+class ColorViewModel : ViewModel() {
+	private val random = Random()
+	val numbers = List(25) { random.nextInt() }
+}
+```
+- Our random numbers are now created in the **ColorViewModel**, via **`property initializers`**.
+- Otherwise, our ColorViewModel is fairly unremarkable.
+
+## 5. Using the ViewModel
+- Our activity can get its instance of **ColorViewModel** from a **ViewModelProvider**, which we can create using an ordinary constructor.
+- On that, we can call get() to retrieve our **ColorViewModel**.
+- We need to pass the **Java class object** for our ColorViewModel as a parameter to get().
+##### *Java*
+```java
+setContentView(R.layout.activity_main);
+
+RecyclerView items = findViewById(R.id.items);
+ColorAdapter adapter = new ColorAdapter(getLayoutInflater());
+ColorViewModel vm = new ViewModelProvider(this).get(ColorViewModel.class);
+
+adapter.submitList(vm.numbers);
+items.setLayoutManager(new LinearLayoutManager(this);
+items.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+items.setAdapter(adapter);
+```
+
+##### *Kotlin*
+- In Kotlin, the **activity-ktx** library gives us a viewModels property delegate that we can use:
+```kotlin
+override fun onCreate(savedInstanceState: Bundle?) {
+super.onCreate(savedInstanceState)
+setContentView(R.layout.activity_main)
+
+val vm: ColorViewModel by viewModel()
+
+items.apply {
+	layoutManager = LinearLayoutManager(this@MainActivity)
+	addItemDecoration(DividerItemDecoration(this@MainActivity, DividerItemDecoration.VERTICAL))
+	adapter = ColorAdapter(layoutInflater).apply {
+		submitList(vm.numbers)
+	}	
+  }
+
+	Log.d(TAG, "onCreate() called!")
+}
+```
+
+## 6. The Results
+> If you run this sample app, and you rotate the screen, the random numbers are the same.
+- The reason this works is that we have the same **ColorViewModel instance** in both:
+   - The old activity (before the configuration change).
+   - The new activity (after the configuration change).
+- Since our **ColorViewModel** holds our data, our `data` is `retained` across the configuration change, so we have the same numbers in both the old and new activity.
+
+## 7. ViewModel and the Lifecycle
+
+
+
