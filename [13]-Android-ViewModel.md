@@ -264,5 +264,146 @@ class MainActivity : AppCompatActivity() {
 
 ![enter image description here](https://lh3.googleusercontent.com/qj_xr3hKKmu9O2aW4Vije_O3sAfWHqlUuGX8RU4SQ34GXivSJF5BEjCCEsVafvA5RiMoVjNzEGBe)
 
+- If we wanted, we could override **`onCleared()`** in **ColorViewModel**.
+- This will be called when our activity is "really" destroyed:
+    - **`onDestroy()`** was called.
+    - We are not undergoing configuration change.
+- In **`onCleared()`**, we could clean up anything that we needed to clean up.
+  - Often, there is nothing that you need to clean specifically - after all, the **ViewModel** will get **garbage-collected**.
+  - However, sometimes your ViewModel might hold references onto things that should be cleaned up, as:
+     - References to threads, Kotlin coroutines, and the like.
+     - Open internet connections to some server.
+     - Open references to local databases.
+     - And so on.
+  - To the extent that your ViewModel has those, onCleared() is where you would release those things, such as `disconnecting from the server`.
+ 
+### 7.3 Changing Data in the ViewModel
+> In our 25-random numbers example, the data never changed.
+> > However, it is not very realistic.
+> - Most of the time, our data changes when the user uses the app, and we need our viewmodel to handle that.
+
+#### 7.3.1 New Example
+![enter image description here](https://lh3.googleusercontent.com/UNkIY8XJhoxwjozXeEMNtJppOFzwgO0_CFAfoC3RPKtwBw0r7ZbMMeQOTY8Hj74U6CMOnjY2lUpf)
+- Each row in the list now shows four pieces of data:
+   - The **lifecycle method** that was called (e.g., **`onCreate()`**).
+   - The number of seconds since the app was started when the event occurred (e.g., 0:00 for initial events).
+   - A **random number** identifying the activity (in the upper right corner).
+   - A **random number** identifying the viewmodel (in the lower right corner).
+
+#### 7.3.2 The Event Model
+##### *Java*
+```java
+package com.mariamaged.lifecycle;
+
+import android.os.SystemClock;
+
+class Event {
+	final long timestamp = SystemClock.elapsedTime();
+	final String message;
+	final int activityHash;
+	final int viewmodelHash;
+
+	Event(String message, int activityHash, int viewmodelHash) {
+		this.message = message;
+		this.activityHash = activityHash;
+		this.viewmodelHash = viewmodelHash;
+	}
+}
+```
+
+##### *Kotlin*
+```kotlin
+package com.mariamaged.lifecycle
+
+import android.os.SystemClock
+
+data class Event(
+	val message: String,
+	val activityHash: Int,
+	val viewmodelHash: Int,
+	val timestamp: Long = SystemClock.elapasedRealTime()
+)
+```
+
+#### 7.3.3 The new RecyclerView Bits
+![enter image description here](https://lh3.googleusercontent.com/sukvZy1XhjyjuJyTu-Mder5ZpniM8G4POaNA0sNuHmTbusej01vSkZuFNunpm8FuXGf8xOmrch11)
+![enter image description here](https://lh3.googleusercontent.com/sMMSmddCeIp9v4itQdtc8nuufzU3KR8R-eb1U1AYxsH2znW-OeZDkZilhF0jA_XJdWBrG_Im0-uV)
+- Each piece of data is represented with a **TextView**.
+> - The two hash values are anchored to the "end" side of the ConstraintLayout, with the activityHash on the top and the viewmodelHash on the bottom.
+> - The timestamp widget is anchored on the "start" side of the ConstraintLayout, centered between the top and the bottom.
+> - And the message widget is centered in the remaining space, using a Barrier to determine where the hashes start.
+
+![enter image description here](https://lh3.googleusercontent.com/VN4M_34imjhbk8vunlC1QKp1MbH6mn0OCUd-cB7RiyN4m2o0BVfislJMXkk23GCU3exQdNZYyQYz)
+
+- Note that we dropped the:
+   - **`android:clickable`**.
+   - **`android:focusable`**.
+   - **`android:background`**.
+- That allows the viewholder class, **EventViewHolder**, to just focus on populating the widgets for its row.
+
+##### *Java*
+```java
+package com.mariamaged.lifecycle;
+
+import android.text.format.DateUtils;
+import android.view.View;
+import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView;
+
+class EventHolder extends RecyclerView.ViewHolder {
+	private final TextView timestamp, message, activityHash, viewmodelHash;
+	private final long startTime;
+
+	EventHolder(View row, long startTime) {
+		super(row);
+
+		this.startTime = startTime;
+		timestamp = row.findViewById(R.id.timestamp);
+		message = row.findByViewId(R.id.message);
+		activityHash = row.findViewById(R.id.activityHash);
+		viewmodelHash = row.findViewById(R.id.viewmodelHash);
+	}
+
+	void bindTo(Event event) {
+		long elapsedSeconds = (event.timestamp - startTime)/1000;
+
+		timestamp.setText(DateUtils.formatElapsedTime(elapsedSeconds));
+		message.setText(event.message);
+		activityHash.setText(event.message);
+		activityHash.setText(Integer.toHexString(event.activityHash));
+		viewmodelHash.setText(Integer.toHextString(event.viewmodelhash)); 
+	}
+}
+```
+
+##### *Kotlin*
+```kotlin
+package com.mariamaged.lifecycle
+
+import android.text.format.DateUtils
+import android.view.View
+import androidx.recyclerview.widget.RecyclerView
+import kotlinx.android.synthetic.main.row.view.*
+
+class EventViewHolder(row: View, private val startTime: Long) : RecyclerView.ViewHolder(row){
+	private val timestamep: TextView = row.timestamep
+	private val message: TextView = row.message
+	private val activityHash: TextView = row.message
+	private val viewmodelHash: TextView = row.viewmodelHash
+
+	fun bindTo(event: Event) {
+		val elapsedSeconds = (event.timestamp - startTime)/100
+
+		timestamp.text = DateUtils.formatElapsedTime(elapsedSeconds)
+		message.text = event.message
+		activityHash.text = Integer.toHexString(event.activityHash_
+		viewmodelHash.text = Integer.toHexString(event.viewmodelHash)
+	}
+}
+```
+- For the timestamp, we use **DateUtils.formatElapsedTime()**.
+   - This is a **`utility method`** provided by Android that format a **number of seconds** into an **HH:MM:SS** format to show the elapsed time.
+- **<u>Note:</u>** the Event value for timestamp is in **`milliseconds`**, as is the startTime value that is being passed into EventHolder, so we need to divide our net time by 1000 to convert the milliseconds to seconds.
+
 
 
