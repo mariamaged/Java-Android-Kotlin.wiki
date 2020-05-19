@@ -481,9 +481,222 @@ internal class EventAdapter(
    override fun onBindViewHolder(holder: EventViewHolder, position: int) = holder.bindTo(getItem(position))
 
 	private object EventDiffer : DiffUtil.ItemCallback<Event>() {
-		override fun areItemsTheSame(oldEvent: Event, newEvent: Event) = oldEvent == newEvent
+		override fun areItemsTheSame(oldEvent: Event, newEvent: Event) = oldEvent === newEvent
 		override fun areContentsTheSame(oldEvent: Event, newEvent: Event) = oldEvent == newEvent
 }
 }
 ```
+- **<u>Note:</u>** for our DiffUtil.ItemCallback implementation, we use **`identity equality`** to determine whether the items are the same and **`content equality`** to determine if the contents are the same.
+- Here, though, we have more substantial language differences:
 
+| |  Java| Kotlin  |
+|--|--|--|
+|  Identity Equality|==  |  We have to examine each one of the Event fields ourselves in the areContentsTheSame() |
+| Content Equality | === | We use object equality (==) for our Event, since it is a data class and generates an equal function that compares each property for us.  |
+
+
+
+
+#### 7.3.6 The EventViewModel
+- Our **ViewModel** is now called **EventViewModel**, and it has two properties:
+   - **`events`**, which is a list of events that we have to date.
+   - **`startTime`**, which is the time when the EventViewModel is created, once again obtained via **`SystemClock.elapsedRealTime()`**.
+
+##### *Java*
+```java
+package com.mariamaged.lifecycle;
+
+import android.os.SystemClock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import androidx.lifecycle.ViewModel;
+
+public class EventViewModel extends ViewModel {
+	final List<Event> events = new ArrayList<>();
+	final long startTime = SystemClock.elapsedtime();
+	private final int id = new Random().nextInt();
+
+	void addEvent(String message, int activityHash) {
+		events.add(new Event(message, activityHash, id));
+	}
+
+	@Override
+	protected void onCleared() {
+		events.clear();
+	}
+}
+```
+
+##### *Kotlin*
+```kotlin
+package com.mariamaged.lifecycle
+
+import android.os.SystemClock
+import androidx.lifecycle.ViewModel
+import java.util.*
+
+class EventModel : ViewModel() {
+	val events: MutableList<Event> = mutableListOf()
+	val startTime = SystemClock.elapsedRealTime()
+	private val id = Random().nextInt()
+
+	fun addEvent(message: String, activityHash: Int) = events.add(Event(message, activityHash, id))
+
+	override fun onCleared() = events.clear()
+}
+```
+- We also have:
+   - **`addEvent()`**, to record an event when it occurs.
+   - **`onCleared()`**, to clear the event list when the **EventViewModel** is no longer being used.
+
+> **<u>Note:</u>** The onCleared() implementation is unnecessary, as the `events list` would be `garbage-collected` when the EventViewModel is.
+
+#### 7.3.7 Updating the EventViewModel
+##### *Java*
+```java
+package com.mariamaged.lifecycle;
+
+import android.os.Bundle;
+import java.util.ArrayList;
+import java.util.Random;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+
+public class MainActivity extends AppCompatActivity {
+	private EventAdapter adapter;
+	private EventViewModel vm;
+	private final int id = new Random().nextInt();
+
+	@Override
+	protected void onCreate(Bundle savedInstance) {
+		super.onCreate(savedIns]tanceState);
+		setContentView(R.layout.activity_main);
+
+		RecyclerView items = findViewById(R.id.items);
+
+		vm = new ViewModelProvider(this).get(EventViewModel.class);
+		adapter = new EventAdapter(getLayoutManager(), vm.startTime);
+		addEvent("onCreate()");
+
+		items.setLayoutManager(new LinearLayoutManager(this));
+		items.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+		items.setAdapter(adapter);
+}
+
+	@Override
+	protected void onStart() {
+		super.onStart();
+		addEvent("onStart()");
+	}
+
+	@Override
+	protected void onResume() {
+		super.onResume();
+		addEvent("onResume()");
+}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+		addEvent("onPause()");
+}
+
+	@Override
+	protected void onStop() {
+		super.onStop();
+		addEvent("onStop()");
+}
+
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		addEvent("onDestroy()");
+}
+
+	private void addEvent(String message) {
+		vm.addEvent(message, id);
+		adaper.submitList(new ArrayList<>(vm.events));
+}
+}
+```
+
+##### *Kotlin*
+```kotlin
+package com.mariamaged.lifecycle
+import android.os.Bundle;
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutMaanger
+import java.util.*
+import kotlin.collectios.ArrayList
+import kotlinx.android.synthetic.main.activity_main.*
+
+class MainActivity : AppCompatActivity() {
+	private lateinit var adapter: EventAdapter
+	private val vm: EventViewModel by viewModels()
+	private val id = Random().nextInt()
+	
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.main_activity)
+
+		adapter = EventAdapter(layoutInflater, vm.startTime)
+		addEvent("onCreate()")
+		
+		items.apply {
+			layoutManager = LinearLayoutManager(this@MainActivity)
+			addItemDecoration(DividerItemDecoration(this@MainActivity, DividerItemDecoration.VERTICAL))
+	}
+	items.adapter = adapter
+}
+
+	override fun onStart() {
+		super.onStart()
+		addEvent("onStart()")
+	}
+	override fun onResume() {
+		super.onResume()
+		addEvent("onResume()")
+	}
+	override fun onPause() {
+		super.onPause()
+		addEvent("onPause()")
+}
+	override fun onStop() {
+		super.onStop()
+		addEvent("onStop()")
+}
+	override fun onDestroy() {
+		super.onDestroy()
+		addEvent("onDestroy()")
+}
+
+	fun addEvent(message: String) {
+		vm.addEvent(message, id)
+		adapter.submitList(ArrayList(vm.events))
+}
+}
+```
+
+- **<u>Note 1:</u>** addEvent() also calls submitList() on our **EventAdapter**, to update the RecyclerView when we add events to the list.
+    - This requires us to hold onto the (1) EventAdapter and (2) EventViewModel in properties of the activity, rather than just using them as local variables in onCreate().\
+ &nbsp;
+ - **<u>Note 2:</u>** when addEvent() calls submitList(), it creates a `new ArrayList()` from the events.
+    - That is because ListAdapter and submitList() will `"short circuit"` the update logic if you pass the `same List` to submitList() that you did the previous call.
+    - ListAdapter assumes that nothing needs to be done in that case, as ListAdapter assumes that the list *contents* did not change.
+    - To get past this, we have to pass in a brand-new ArrayList object each time.
+
+#### 7.3.8 The Result
+![enter image description here](https://lh3.googleusercontent.com/qgjGF3FGHTD7Ex7Z_8P8q2s3dAY66k6viR7WaEY340r-i4_Zhd1S7g58Qlt0EKthFT45XeXm7fi3)
+
+## 8. ViewModel and AndroidViewModel
+> Sometimes, your ViewModel could really use a **`Context`**.
+- For example, you might need to `format some data` using a `string resource`, and the only to get a string resource is through a Context.
+- If you need a Context in your ViewModel, Google's official solution is **`AndroidViewModel`**.
+- This offers a **`getApplication()`** function that you can call to retrieve the **Application** singleton.
