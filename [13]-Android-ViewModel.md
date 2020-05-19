@@ -340,7 +340,7 @@ data class Event(
    - **`android:focusable`**.
    - **`android:background`**.
 - That allows the viewholder class, **EventViewHolder**, to just focus on populating the widgets for its row.
-
+#### 7.3.4 EventViewHolder
 ##### *Java*
 ```java
 package com.mariamaged.lifecycle;
@@ -406,4 +406,84 @@ class EventViewHolder(row: View, private val startTime: Long) : RecyclerView.Vie
 - **<u>Note:</u>** the Event value for timestamp is in **`milliseconds`**, as is the startTime value that is being passed into EventHolder, so we need to divide our net time by 1000 to convert the milliseconds to seconds.
 
 
+#### 7.3.5 EventAdapter
+##### *Java*
+```java
+package com.mariamaged.lifecycle;
+
+import android.os.SystemClock;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.wiget.ListAdapter;
+
+
+class EventAdapter extends ListAdapter<Event, EventHolder> {
+	private final LayoutInflater inflater;
+	private final long startTime;
+
+	EventAdapter(LayoutInflater inflater, long startTime) {
+		super(DIFF_CALLBACK);
+		
+		this.inflater = inflater;
+		this.startTime = startTime;
+	}
+
+	@NonNull
+	@Override
+	public EventViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+	View row = inflater.inflate(R.layout.row, parent, false);
+	return new EventViewHolder(row, startTime);
+}
+
+	@Override
+	public void onBindViewHolder(@NonNull EventViewHolder holder, int position) {
+		holder.bindTo(getItem(position));
+}
+
+	private static final DiffUtil.ItemCallback<Event> DIFF_CALLBACK = new DiffUtil.ItemCallback<Event>() {
+	@Override
+	public boolean areItemsTheSame(@NonNull Event oldEvent, @NonNull Event newEvent) {
+		return oldEvent == newEvent;
+}
+	@Override
+	public boolean areContentsTheSame(@NonNull Event oldEvent, @NonNull Event newEvent) {
+		return oldEvent.timestamp == newEvent.timestamp &&
+		oldEvent.message.equals(newEvent.message) &&
+		oldEvent.activityHash == newEvent.activityHash &&
+		oldEvent.viewmodelHash == newEvent.viewmodelHash;
+}
+}
+}
+```
+
+##### *Kotlin*
+```kotlin
+package com.mariamaged.lifecycle
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+
+internal class EventAdapter(
+	private val inflater: LayoutInflater,
+	private val startTime: Long
+) : ListAdapter<Event, EventHolder>(EventDiffer) {
+	
+	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) {
+	val row = inflater.inflate(R.id.row, parent, false)
+	return EventHolder(row, startTime)
+}
+
+   override fun onBindViewHolder(holder: EventViewHolder, position: int) = holder.bindTo(getItem(position))
+
+	private object EventDiffer : DiffUtil.ItemCallback<Event>() {
+		override fun areItemsTheSame(oldEvent: Event, newEvent: Event) = oldEvent == newEvent
+		override fun areContentsTheSame(oldEvent: Event, newEvent: Event) = oldEvent == newEvent
+}
+}
+```
 
