@@ -142,3 +142,176 @@
 > > Use it for in-flight data that you cannot easily load again and that should fit the data type and size limitations.
 > - Use your ViewModel for data that you have loaded from disk or the network that you would prefer not to load again after a configuration change.
 >    - And live with the fact that you *will* need to load that data again after your process has been terminated.
+
+## 7. Parcelable
+- Our **`EventViewModel`** held onto two pieces of data:
+   - The time when the EventViewModel was created, and
+   - The list of Event objects representing the lifecycle events.
+- If our process terminated, but the user returns to us with 30 minutes, ***ideally*** we would still have this data.
+   - But our EventViewModel is ***gone*** and will be replaced by a brand new instance in the brand new process.
+   - We would store this data in a **file** or **database**, but unless the list of Event objects is really long, we could put this data into the saved instance Bundle.
+
+> Except for one problem: Bundle does not know anything about Event.
+> - In order to be able to put our Event objects into the Bundle, we need to make Event be Parcelable.
+- **Parcelable** is a **`marker interface`**, reminiscent of Java's Serializable, that shows up in many places in the Android SDK.
+- **Parcel** is the **`primary vehicle`** for passing data between processes in Android's inter-process communication (IPC) framework.
+
+> And, of note, Bundle supports Parcelable objects.
+- You have three major approaches for adding Parcelable capabilities to your classes:
+   1. Use an annotation processor that will add in the appropriate bits of magic for you.
+   2. Use a code generator site or tool that will take your existing class as input.
+   3. Just do it yourself.
+
+### 7.1 Parcelable by Annotation [1]
+> **Kotlin users** have easy access to **@Parcelize** annotation that can make simple classes - such as Event - be Parcelable.
+- This is still an experimental feature, so you need to opt into it by adding this closure to the `android` closure of your module's build.gradle file:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/T-16kOwkfWnwdX-_bTwHZ7OlvRiBFKDSmSFkAcn8h3BJgyzxUUuFGHi2CWtr8S57QC1nEqm3dvB8)
+- Then, to add **Parcelable** support to a Kotlin class, just:
+   - Have that class declare that it implements the Parcelable interface, though you do not need to override any of its methods, and 
+   - Add the **@Parcelize** annotation to the class.
+
+```kotlin
+package com.mariamaged.state
+
+import android.os.Parcelable
+import android.os.SystemClock
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
+data class Event(
+	val message: String,
+	val activityHash: Int,
+	val viewmodelHash: Int,
+	val timestamp: Long = SystemClock.elpsedTime()
+) : Parcelable
+```
+
+### 7.2 Parcelable by Code Generation [2]
+- You paste in a simple **Java class**, with the class declaration and data members, and it gives you an output class that adds the Parcelable logic.
+- However, the website has some limitations in its Java parsing, and so the more complex your Java class, the more likely it is that the website will have difficulty understanding it and blending in the Parcelable logic.
+
+```java
+class Event { 
+	final long timestamp = SystemClock.elapsedRealtime(); 
+	final String message; 
+	final int activityHash; 
+	final int viewmodelHash; 
+
+	Event(String message, int activityHash, int viewmodelHash) { 		
+			this.message = message; 
+			this.activityHash = activityHash; 
+			this.viewmodelHash = viewmodelHash; 
+	} 
+}
+```
+```java
+class Event implements Parcelable { 
+	final long timestamp = SystemClock.elapsedRealtime(); 
+	final String message; 
+	final int activityHash; 
+	final int viewmodelHash; 
+
+	Event(String message, int activityHash, int viewmodelHash) { 		
+			this.message = message; 
+			this.activityHash = activityHash; 
+			this.viewmodelHash = viewmodelHash; 
+	} 
+
+    protected Event(Parcel in) {
+        timestamp = in.readLong();
+        message = in.readString();
+        activityHash = in.readInt();
+        viewmodelHash = in.readInt();
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        dest.writeLong(timestamp);
+        dest.writeString(message);
+        dest.writeInt(activityHash);
+        dest.writeInt(viewmodelHash);
+    }
+
+    @SuppressWarnings("unused")
+    public static final Parcelable.Creator<Event> CREATOR = new Parcelable.Creator<Event>() {
+        @Override
+        public Event createFromParcel(Parcel in) {
+            return new Event(in);
+        }
+
+        @Override
+        public Event[] newArray(int size) {
+            return new Event[size];
+        }
+    };
+}
+```
+
+### 7.3 Parcelable by Hand
+1. **describeContents()** 
+   - You will return 0, most likely.
+2. **writeToParcel()**
+   - You passed in a (1) `Parcel`, and (2) `int` named flags.
+   - Your job is to call a series of write...() methods on the Parcel to write out all data members of this object that should be considered part of the object as it is passed across process boundaries.
+   - There are dozens of ***type-safe*** methods for writing data into the Parcel, including:
+      - Methods that write individual primitives (e.g., writeInt()) or Java arrays of primitives (e.g., writeStringArray()).
+      - **`writeBundle()`**, for writing out a Bundle.
+      - **`writeParcelable()`** and **`writeParcelableArray9)`** for writing out other objects that implement Parcelable.
+      - Various specified methods for particular data types (e.g., **`writeSizeF()`**) or interfaces (e.g., **`writeSerializable()`**).
+
+##### *Java*
+```java
+@Override
+public void writeToParcel(Parcel dest, int flag) {
+	dest.writeLong(timestamp);
+	dest.writeString(message);
+	dest.writeInt(activityHash);
+	dest.writeInt(viewmodelHash);
+}
+```
+### 7.4 The CREATOR
+- When Android tries reading objects in from a Parcel, and it encounters an instance of your Parcelable class, it will retrieve a **static CREATOR object** that `must be defined on that class`.
+   - The CREATOR is an instance of **`Parcelable.Creator`**, using **`generics`** to tie it to the **`type of your class`**:
+
+```java
+@SupressWarnings("unused")
+public static final Parcelable.Creator<Event> CREATOR = new Parcelable.Creator<Event>() {
+	@Oveerride
+	public Event createFromParcel(Parcel in) {
+		return new Event(in);
+	}
+	@Override
+	public Event[] newArray(int size) {
+		return new Event[size];
+	}
+}
+```
+
+- The **@SupressWarning("unused") annotation** is because the IDE will think that the Creator instance is `not referred to anywhere`.
+   - That is because it will only be used via **Java reflection**.\
+&nbsp;
+- The CREATOR will need two methods:
+    -  **createFromParcel()**, given a Parcel, needs to return an instance of your class populated from that.
+    - **newArray()**, given a size, need to return a type-safe array of your class.\
+&nbsp;
+- The typical implementation of createFromParcelable() will delegate the actual work to a protected or private constructor on your class that takes the Parcel as input.
+     - You need to read in the *same* values that you wrote out to the Parcel, and in the `same order`.
+
+```java
+protected Event(Parcel in) {
+	timestamep = in.readLong();
+	message = in.readString();
+	activityHash = in.readInt();
+	viewmodelHash = in.readInt();
+}
+```
+
+
+
+
