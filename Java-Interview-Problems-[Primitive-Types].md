@@ -122,3 +122,93 @@ public static short parity(long x) {
 - However, when computing the parity of a collection of bits, it does not matter how we group these bits.
    - The computation is **`associative`**.
 - Therefore, we can compute the parity of a 64-bit integer by grouping its bits into four nonoverlapping 16 bits subwords, computing the **`parity of each subwords`**, and then computing the parity of these <u>four subresults</u>.
+  - We choose 16 since **`2^16 = 65536`** is relatively easy, which makes it feasible to **`cache the parity`** of all 16-bit words using an array.
+  - Furthermore, since 16 evenly divides 64, the code is simpler than if we were to 10 bit subwords.
+
+#### Illustrating the approach
+> By using a lookup table for 2-bit words.
+> >The cache is **\<0,1,1,0>**- these are the parities of **(00), (01), (10), (11) respectively**.
+> - To compute the parity of (11001010) we would compute the parities of (11), (00), (10), (10).
+> - By table lookup we see these are 0, 0, 1, 1 respectively, so the final result is the parity of 0,0,1,1 which is 0.
+
+	The methodology
+- To loop up the parity of the first two bits in **(11101010)**, we right shift by 6, to get **(00000011)** and use this as an <u>index into the cache</u>.
+- To look up the parity of next two bits, i.e., **(10)**, we right shift by 4, to get **(10)** in the two-least significant bit places.
+  - `The right shift does not remove the leading (11)-it results in (00001110)`.
+  - We cannot index the cache with this, it leads to an ***out-of-bounds access***.
+  - To get the last two bits after the right shift by 4, we <u>bitwise-AND (00001110) with (00000010)</u>.
+  - The is the mask used to extract the last 2 bits.
+  - The result is **(00000010)**.
+
+```java
+public static short parity(long x) {
+	final int WORD_SIZE = 16;
+	final int BIT_MASK = 0xFFFF;
+	return (short) (
+		precomputedParity[(int)((x >>> (3 * WORD_SIZE)) & BIT_MASK)] ^
+		precomputedParity[(int)((x >>> (2 * WORD_SIZE)) & BIT_MASK)] ^
+		precomputedParity[(int)((x >>> WORD_SIZE) & BIT_MASK)] ^
+		precomputedParity[(int)(x & BIT_MASK)]);
+}
+```
+- The time complexity is a function of the size of the keys used to index the lookup table.
+- Let:  
+    - **L** be the width of the words for which we cache the results.
+    - **n** the word size.
+- Since there are ***n/L terms***, the time complexity is ***O(n/L),*** assuming:
+   1. Word-level operations, such as shifting, take O(1) time.
+   2. This does not include the time for initialization of the lookup table.
+
+#### *XOR*
+- The XOR of two bits is:
+   1. `0` if both bits are `0` or both bits are `1`.
+   2. `1` otherwise.
+- XOR has the property of being ***associative***, as well as ***commutative*** --> <u> the order in which we perform the XORs does not change the result.
+- The XOR of a group of bits is its parity.
+  - We can exploit this fact to use the CPU's word-level XOR instruction to process multiple bits at a time.\
+&nbsp;
+- For example, the parity of **<b63, b62, ..., b3, b2, b1>** equals the parity of the XOR of **<b63, b62, ...b32>** and **<b31, b30, ..., b0>**.
+- The XOR of these two 32-bit values can be computed with a single shift and a single 32-bit XOR bit instruction.\
+&nbsp;
+> We illustrate the approach with an 8-bit word.
+- The parity of **(11010111)** is the same as as the parity of **(1101)** XORed with **(0111)**, i.e., **(1010)**.
+- This, in turn, is the same as the parity of **(10)** XORed with **(10)**, i.e., of **(00)**.
+- The final result is the XOR of **(0)** and **(0)**, i.e., **(0)**.
+- **Note:** 
+    1. The first XOR yields **(11011010)** [only the last 4 bits are relevant going forward].
+    2. The second XOR yields **(11101100)** [only the last 2 bits are relevant].
+    3. The third XOR yields **(10011010)** [the last bit is the result, and to extract it we have to bitwise-AND with (00000001)].
+
+```java
+public static short priority(long x) {
+	x ^= x >>> 32;
+	x ^= x >>> 16;
+	x ^= x >>> 8;
+	x ^= x >>> 4;
+	x ^= x >>> 2;
+	x ^= x >>> 1;
+	return (short)(x & 0x1);
+}
+```
+- The time complexity is ***O(log n),*** where *n* is the word size.
+- Note that we could have combined caching with word-level operations, e.g., by doing a lookup once we get to 16 bits.\
+&nbsp;
+- The actual runtimes depend on the input data  --> 
+   - The refinement of the brute-force algorithm is **`very fast`** on <u>sparse inputs</u>.
+  - However, for <u>random inputs</u>, the refinement of the brute force is **`roughly 20% faster`** than the brute-force algorithm.
+
+## 5.2 Swap Bits
+> There are a number of ways in which bit manipulations can be accelerated.
+- For example,
+    1. **x & (x - 1)** clears the lower set bit in x.
+    2. **x & ~(x - 1)** extracts the lowest set bit of x.
+- Here are a few examples, 
+    - 16&(16-1) = 0 --> 10000&(01111) = 00000.
+    - 11 & (11-1) = 10 --> 1011&(1010) = 1010.
+    - 20&(20-1) = 16 --> 10100&(10011) = 10000.\
+    &nbsp;
+    - 16&~(16-1) = 16 -->10000&~(01111) = 10000&(10000) = 10000.
+    - 11&~(11-1) = 1 --> 1011&~(1010) = 1011&(0101) = 0001.
+    - 20&~(20-1) = 4 --> 10100&~(10011) = 10100&(01100) = 00100.\
+&nbsp;
+- A 64-bit integer can be viewed as an array of 64 bits, with the bit at index 0 corresponding to the least significant bit (LSB) 
