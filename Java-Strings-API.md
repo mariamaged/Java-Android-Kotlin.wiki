@@ -1,8 +1,8 @@
 # Java - Strings
 ## 4.1.1 Creating String Objects
-> You can create objects of the class String by:
+> You can create **`objects`** of the **`class`** String by:
 > - Using the **`new`** operator.
-> - Using **String** literal values (values within double quotes).
+> - Using String **`literal values`** (values within double quotes).
 
 1. Let' create two **String** objects with the value "Paul" using the operator "new":
 ```java
@@ -12,7 +12,7 @@ System.out.println(str1 == str2);
 ```
 - Comparing the objects referred to by the variables str1 and str2 prints `false`.
 - The operator == compares the `addresses` of the `objects` referred to by the variables `str1` and `str2`.
-- Even thought these String objects store the same sequence of characters, they refer to separate objects stored at `separate locations`.\
+- Even thought these String objects store the same sequence of characters, they refer to `separate objects` stored at `separate locations`.\
 &nbsp;
 
 ![enter image description here](https://lh3.googleusercontent.com/deQVW28tsgzHbfGqBhhgUbKmmgCofKN9S16cXyPaPPC9F4gV-JDEO3olC2ftrV1H7t-xkSi26_AQ)
@@ -24,7 +24,7 @@ String str4 = "Harry";
 System.out.println(str3 == str4);
 ```
 - In the case of the variables `str3` and `str4`, the objects are created and stored in a ***pool*** of **String objects**.
-- Before creating a new object in the pool, Java searches for an object with `similar contents`.
+- Before creating a `new object` in the pool, Java searches for an object with `similar contents`.
 - When the following line executes, no String object with the value of "Harry" is found in the pool of String objects:
 ```java
 String str3 = "Harry";
@@ -58,7 +58,7 @@ String girl = new String("Shreya"); // Constructor that takes a string.
 char[] name = {'P', 'a', 'u', 'l');
 String boy = new String(name); // Constructor that takes a char array.
 ```
-5. You can also create objects of `String` using the classes **StringBuilder** and **StringBuffer**.
+5. You can also create objects of **String** using the classes **StringBuilder** and **StringBuffer**.
 ```java
 StringBuilder sd1 = new StringBuilder("String Builder");
 String str5 = new String(sdl);
@@ -71,7 +71,7 @@ String str6 = new String(sd2);
 
 ### 4.1.2 The class String is immutable
 - Once created, the contents of an object of the class **String** `can never be modified`.
-- The immutability of String objects helps the JVM reuse String objects,:
+- The immutability of String objects helps the ***JVM*** reuse String objects,:
   - Reducing memory overhead.
   - Increasing performance.
 - String objects can be shared across multiple reference variables without any `fear of changes in their values`.
@@ -111,10 +111,10 @@ System.out.println(name.charAt(2)); // Prints a.
 ```java
 System.out.println(name.charAt(4));
 ```
-- **Runtime exception:** is a programming error determined by the Java Runtime Environment (JRE) during the execution of the code.
+- **Runtime exception:** is a **`programming error`** determined by the <u>Java Runtime Environment (JRE)</u> during the execution of the code.
 
 #### indexOf()
-> You can search a String for the occurrence of a char or a String. If the specified char or String is found in the target String, this method returns the `first matching position`; otherwise, it returns `-1`.
+> You can search a String for the occurrence of a `char` or a `String`. If the specified char or String is found in the target String, this method returns the `first matching position`; otherwise, it returns `-1`.
 
 > By default, the indexOf() methods starts its search from the `first char` of the target String.
 
@@ -142,7 +142,7 @@ System.out.println(sub); // Prints acle.
 ```java
 String exam = "Oracle";
 String result = exam.substring(2, 4);
-System.out.println(result); // Prints acle.
+System.out.println(result); // Prints ac.
 ```
 ![enter image description here](https://lh3.googleusercontent.com/nZvI57Nvhz5d6TOl5kSUKxyAJgF6N7mJQRyueu4E-ca5IxQ7TPXiT8O9KWZ2GXuYlJ2Yg1IYlroP)
 - Here's a simple way to remember this rule:
@@ -156,7 +156,7 @@ System.out.println(result); // Prints acle.
 ```java
 String varWithSpaces = "  AB CB    ";
 System.out.print(":");
-System.out.print(varWithSpaces); /
+System.out.print(varWithSpaces); 
 System.out.println(":");
 // :  AB CB   :
 System.out.print(":");
@@ -220,7 +220,7 @@ System.out.println(result); // Prints SundayZZM N
 - These methods are evaluated from `left to right`.
 
 ### 4.1.4 String objects and Operators
-- Concatenation operators (+ and +=) have a special meaning for `String`s.
+- **Concatenation operators** (+ and +=) have a special meaning for `String`s.
 - Behind the scenes, string concatenation is implemented by using the **StringBuilder** or **StringBuffer** classes.
 - But remember that a string is immutable.
 
@@ -522,109 +522,3 @@ class SubSequenceStringBuilder {
 - When you work with the class StringBuffer, `only one thread` out of multiple threads can execute your method.
 - This arrangement prevents any `inconsistencies` in the value of the instance variables that are modified by these (synchronized) methods.
 - But it introduces **`additional overhead`**, so working with synchronized methods and the StringBuffer `affects the performance` of your code.
-
-## 4.3 Arrays
-### 4.3.1 What is an Array?
-> An array is an `object` that stores a `collection of values`.
-
-> It stores references to the data it stores.
-- Arrays can store two types of data:
-   1. A collection of primitive data types.
-   2. A collection of objects.
-- An array of primitives stores a `collection of values` that constitute the primitive values themselves.
-- An array of objects stores a `collection of values`, which are in fact `heap-memory addresses or pointers`.
-
-```java
-class CreateArray {
-	public static void main(String[] args) {
-		int intArray[] = new int[] {4, 8, 107};
-		String objArray[] = new String[] {"Harry", "Shreya", "Paul", "Selven"};
-}
-}
-```
-![enter image description here](https://lh3.googleusercontent.com/FsAS21gJFoN_SlrGvdv-73xaSYZ6JLwI4keRVv2tii0qUwxCamcbt6uPmT4nHXnG6VE_njSOGFfP)
-- In Java, you can define `one-dimensional` and `multidimensional` arrays.    
-   - **One-dimensional array:** is an object that refers to a collection of `scalar values`.
-   - **Two-dimensional array/ multidimensional array:** refers to a collection of objects in which each of the objects is a one-dimensional array, and so on.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/8tJ0hPtPf1k7c8Y3S2XnFbQL6KKUpNGXK40ux5HswPRaYuNNe045Py4F5xLk5Y1nfCuCoSNqr8Lq)\
-&nbsp;
-> Note that multidimensional arrays may or may not contain the `same number of elements` in each row or column.
-- Creating an array involves three steps:
-   - Declaring an array.
-   - Allocating the array.
-   - Initializing the array elements.\
- &nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/W0fVvYQI19ycrgL-Jkx19Oi240GAC-5gxMyaaDAGVImgxyOMGj71z3wH5yq3XSX66H81EWnb3YUf)
-### 4.3.2 Array Declaration
-- To declare an array:
-  - Specify its type.
-  - Followed  by the name of the array variable.\
- &nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/UdqeiAclcFaxADro10nBtypq9URYqFG9Zr8XIZwhvOfL0jbC4lK8XBxLI9lv1CnLwKaqmWCG6xs_)
-- The number of bracket pairs indicates the `depth` of array nesting.
-- Java doesn't impose any `theoretical limit` on the level of array nesting.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/K-8PDZPTsGZBGH5IyL9lmCSOjKQe3aLvD9xZIkKyPJnrYPwkQTb3HmAPmOXtjG_SUUBBwY12h8-_)
-- The array declaration only creates a variable that refers to **`null`**.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/SF_uv-qCcKrzakvY9qpKJJ1dTTEE6rNRdt9FktWqCfL8KUlV2jaYNgFMnFn7r2GmBx_KlXxRL-YG)
-- Because no elements of an array are created when it's declared, it's invalid to define the size of an array with its declaration.
-  - The following code **won't compile**:\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/KWXZvWo0Jcj_js6hli9tqTix2lzWACuf7TNqODSVoG2J63Tc7_fqcVHQ0Y1gu2OruF_RPVOQBTrU)\
-&nbsp;
-- An array type can be any of the following:
-  - Primitive data type.
-  - Interface.
-  - Abstract class.
-  - Concrete class.
-
-### 4.3.3 Array Allocation
-> As the name suggests, array location will `allocate memory` for the elements of an array.
-- When you allocate memory for an array, you should `specify its dimensions`, such as the number of elements the array should store.
-- Note that the `size` of an array `can't expand` or `reduce` once it is allocated.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/7zisH8cx4YmXOUmkAPHoFBdfg0hpuyrMGOk3Uj5UAcl4BEmQrfO7In2rG2TfE4EVYG2nboQew14I)\
-&nbsp;
- - Because an array is an object, it is allocated using the keyword **`new`**, followed by the type of value it stores, and then its size.
- - The code won't compile if you don't specify the size of an array or if you place the size of an array on the left of the = sign.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/V1FZgHAD6he6Qytegj6bMoThXx9qwMsWcuR1dUwkC6TrmUfss23I7XxFcg2CU_76HD8cjIxPmRX5)
-
-- The `size` of an array must evaluate to an `int` value.
-- You can't create an array with its size specified as a `floating-point number`.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/y9AXJAPnD8MM5YWGSM4XX6cSxzYHH-eFT8WSrAUQav-ybgHw7w5JVseIVc0MB2Dv2U8ItrES9yDy)
-
-- Java accepts an expression to specify the size of an array, as long as it evaluates to an `int` value.\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/BtB7_lLzl7q31gsDc_40EwgXlU68EPL5Zxgd-VcG76BY_jrUhXhvwKKD7HFgMi3hpuI31JlwyY1k)
-
-- Let's allocate the multidimensional array multiArr, as follows:\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/gqeKscWUPFRJizaHCxKQ8siiw0OwLqQwjMimICoGpyqf37YTHrTxrVzHXzQvKXD-5Pg4eaEx75x3)
-
-- You can also allocate the multidimensional array multiArr by defining size in only **the first square brackets**:\
-&nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/qSEfs4lR-N_pQCBcydJMIczquSW9HuTmU8glFP5OrIZbV3jJG_MRjdCZlezmuG-ajfhBJQ-OCn8P)\
-&nbsp;
-![enter image description here](https://lh3.googleusercontent.com/DL4fQ0q5ieh3IaCXMDgXlok8FSWdmQZ-oRVheYC5a5oDjbngH714PsAzD_Z9bCDufiaXeC3ZT3XV)
-
-- Once allocated, all the array elements store their default values.
-- Elements in an array that store objects default to **`null`**.
-- Elements of an array that store primitive types store **`0`** for integer type (byte, short, int, long); **`0.0`** for decimal types (float and double); **`false`** for boolean; or **`\u0000`** for char data.
-
-### 4.3.4 Array Initialization
