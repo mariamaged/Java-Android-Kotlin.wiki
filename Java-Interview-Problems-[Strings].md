@@ -362,7 +362,8 @@ public static int find(char[] array, char c, int start) {
 - If strings **`cannot be changed`**, the <u>additional space complexity</u> is ***O(n),*** since we need to create a new string of length *n*.
 
 ## 7.7 Compute all Mnemonics for a Phone Number
-![enter image description here](https://lh3.googleusercontent.com/fwuLcMxU-21z02ir3e4N2-drxRppIwnRtxI8LarYj1zd7_ifYsekWQMA_RnSc78cYdPHWU2qBCq2)
+![enter image description here](https://lh3.googleusercontent.com/pw/ACtC-3cE3OSWAjIVF3KQaW1O5je3FGZ0j_tGr0Zt04J8pGmYtnNs9XxA2LEekH1X3_swm-dABbD38Bq4cLzjbclkgS2ohVbzHScYWlS9EBSXnQGv537EDzl-Y42Z1p7V5stkLu_PKRF2Y92vNx2312QQOzOb=w358-h414-no?authuser=0)
+
 - Each **`digit`**, <u>apart from 0 and 1,</u> in a phone keypad corresponds to **`one of three or four letters of the alphabet`**.
 
 > Since words are easier to remember than numbers, it is natural to ask if a 7 or 10-digit phone number can be represented by a word.
