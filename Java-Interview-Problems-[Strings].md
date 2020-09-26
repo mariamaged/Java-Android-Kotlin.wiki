@@ -360,3 +360,24 @@ public static int find(char[] array, char c, int start) {
 - Since we spend ***O(1)*** per character, the <u>time complexity</u> is ***O(n),*** where ***n*** is the length of the string.
 - If strings are **`mutable`**, we can perform the computation in place, i.e., the <u>additional space complexity</u> is ***O(1).*** 
 - If strings **`cannot be changed`**, the <u>additional space complexity</u> is ***O(n),*** since we need to create a new string of length *n*.
+
+## 7.7 Compute all Mnemonics for a Phone Number
+![enter image description here](https://lh3.googleusercontent.com/fwuLcMxU-21z02ir3e4N2-drxRppIwnRtxI8LarYj1zd7_ifYsekWQMA_RnSc78cYdPHWU2qBCq2)
+- Each **`digit`**, <u>apart from 0 and 1,</u> in a phone keypad corresponds to **`one of three or four letters of the alphabet`**.
+
+> Since words are easier to remember than numbers, it is natural to ask if a 7 or 10-digit phone number can be represented by a word.
+> - For example,
+>    - **"2276696"** corresponds to both ***"ACRONYM"*** as well as ***"ABPOMZN".***
+
+> Write a program which:
+ >  1. Takes as input a phone number, specified as a <u>string of digits</u>.
+ >  2. Returns ***all possible character sequences*** that correspond to the phone number.
+
+> - The cell phone keypad is specified by a mapping that takes a digit and returns the corresponding set of characters.
+> - The character sequences do not have to be legal words or phrases.
+
+ -  **Solution**:  
+    - For a **`7 digit phone number`**, the ***brute force***approach is to --> form **`7 ranges of characters`**, one for each digit.
+    - For example, if the number is **"2276696"** then the ranges are **'A-C', 'A-C', 'P-S', 'M-O', 'M-O', 'W-Z', 'M-O'**.
+    - We use 7 nested for loops where the iteration variables correspond to the 7 ranges to enumerate all possible mnemonics.
+
