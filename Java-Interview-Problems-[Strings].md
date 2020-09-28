@@ -378,7 +378,199 @@ public static int find(char[] array, char c, int start) {
 > - The character sequences do not have to be legal words or phrases.
 
  -  **Solution**:  
-    - For a **`7 digit phone number`**, the ***brute force***approach is to --> form **`7 ranges of characters`**, one for each digit.
+    - For a **`7 digit phone number`**, the ***brute force*** approach is to --> form **`7 ranges of characters`**, one for each digit.
     - For example, if the number is **"2276696"** then the ranges are **'A-C', 'A-C', 'P-S', 'M-O', 'M-O', 'W-Z', 'M-O'**.
-    - We use 7 nested for loops where the iteration variables correspond to the 7 ranges to enumerate all possible mnemonics.
+    - We use `7 nested for loops` where the iteration variables correspond to the 7 ranges to enumerate all possible mnemonics.
+    - `The drawbacks` of such an approach are its `repetitiveness` in code and its `inflexibility`.
+- **As a general rule:** any such enumeration is best computed using ***recursion***.
+   - The `execution path` is very similar to that of the brute force approach, but the **`compiler`** handles the **`looping`**.
 
+```java
+public static List<String> phoneMnemonic(String phoneNumber) {
+	char[] partialMnemonic = new char[phoneNumber.length()];
+	List<String> mnemonics = new ArrayList<>();
+	phoneMnemonicHelper(phoneNumber, 0, partialMnemonic, mnemonics);
+	return mnemonics; 
+}
+
+// The mapping from digit to corresponding characters.
+private static final String[] Mapping = {"0", "1", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"};
+
+
+private static void phoneMnemonicHelper(String phoneNumber, int digit, char[] partialMnemonic, List<String> mnemonics) {
+	// All digits are processed, so add partialMnemonic to mnemonics.
+	if(digit == phoneNumber.length()) mnemonics.add(new String(partialMnemonic)); 
+	else {
+	// Try all possible digits characters for this digit.
+	for(int i = 0; i < Mapping[phoneNumber.charAt(digit) - '0'].length(); ++i) {
+		char c = MAPPING[phoneNumber.charAt(digit) - '0'].charAt(i);
+		partialMnemonic[digit] = c;
+		phoneMnemonicHelper(phoneNumber, digit + 1, partialMnemonic, mnemonics);
+	}
+}
+}
+```
+***
+
+    Conclusion
+- Since there are no more than 4 possible characters for each digit, the number of recursive calls, ***T(n)*** satisfies ***T(n) <= 4T(n - 1).***
+   - This solves to ***T(n) = O(4^n).***
+   - For the function calls that entail recursion, the time spent within the function, not including the recursive calls, is ***O(1).***
+   - Each **`base case`** entails making a `copy of a string` and adding it to the `result`.
+   - Since each such string has length *n*, each **`base case`** takes time ***O(n).***
+   - Therefore, the <u>time complexity</u> is ***O(n4^n).***
+
+## 7.8 The Look-and-say Problem
+> The look-and-say problem starts with **1**.
+> - **`Subsequent numbers`** are derived by *describing* the previous number in terms of `consequent digits`.
+> - Specifically, to generate an entry of the sequence from the previous entry -->
+>    - Read off the digits of the previous entry.
+>    - Counting the number of digits in groups of the same digit.
+> - For example,
+>    - **<1, 11, 21, 1211, 111221, 312211,13112221,1113213211>**.
+>    - 1.
+>    - One 1.
+>    - Two 1s.
+>    - One 2 then one 1.
+>    - etc.
+- Write a program that takes as input an integer ***n*** and returns the ***nth*** integer in the look-and-say sequence.
+- Return the result as a **<u>string</u>**.\
+&nbsp;
+- **Solution:**
+   - We compute the *nth* number by iteratively applying this rule *n - 1* times.
+   - Since we are counting digits, it is natural to to use strings to represent the integers in this sequence.
+   - Specifically, going from the *ith* number to the *(i + 1)th* number entails:
+       1. Scanning the digits from the **`most significant`** to **`least significant`**.
+       2. Counting the numbers of consecutive equal digits.
+       3. Writing these counts.
+
+```java
+public static String lookAndSay(int n) {
+	String s = "1";
+	for(int i = 1; i < n; ++i) s = nextNumber(s);
+	return s;
+}
+
+private static String nextNumber(String s) {
+	StringBuilder result = new StringBuilder();
+	for(int i = 0; i < s.length(); ++i) {
+		int count = 1;
+		while(i + 1 < s.length() && s.charAt(i) == s.charAt(i + 1)) {
+			++i;
+			++count;
+		}
+		result.append(count);
+		result.append(s.charAt(i));
+	}
+	return result.toString();
+}
+```
+***
+	Conclusion
+ - The precise time complexity is a function of the lengths of the terms, which is extremely hard to analyze.
+ - Each successive number can have **at most twice as many digits** as the previous number-this happens when **`all digits are different`**.
+    - This means the `maximum length number` has length `no more than 2^n`.
+    - Since there are *n* iterations and the **`work in each iteration`** is ***proportional*** to the **`length of the number computed in the iteration`**.
+    - A simple bound on the the time complexity is ***O(n2^n)***. 
+
+## 7.9 Convert from Roman to Decimal
+- The `Roman numeral representation` of `positive integers` uses the symbols ***I, V, X, L, C, D, M***.
+   - `I` --> `1`.
+   - `V` --> `5`.
+   - `X` --> `10`.
+   - `L` --> `50`.
+   - `C` --> `100`.
+   - `D` --> `500`.
+   - `M` --> `1000`.
+
+> In this problem we give simplified rules for representing numbers in this system.
+> - Specifically, define a string over the Roman number symbols to be a valid Roman number string if symbols appear in non-increasing order, with the following exceptions allowed.
+- ***I can immediately precede V and X***.
+- ***X can immediately precede L and C***.
+- ***C can immediately can immediately precede D and M***.
+
+> `Back-to-back exceptions` are not allowed, e.g., *IXC* is invalid, as is *CDM*.
+
+- A `valid complex Roman number string` represents the ***integer*** which is:
+    - The sum of the symbols that do not correspond to exceptions.
+    - For the exceptions, add the difference of the larger symbol and the smaller symbol.\
+&nbsp;
+- For example,
+   - **XXXXXIIIIIIIII** --> **59**.
+   - **LVIIII** --> **59**.
+   - **LIX** --> **59** [shortest valid complex Roman number string].
+
+> Write a program which takes as input a valid complex Roman number string *s* and returns the integer it corresponds to.
+- **Solution:**
+   - The **`brute force approach`** is to scan *s* from `left` to `right`, *adding the value for the corresponding symbol*
+    - Unless the symbol subsequent to the one being considered has a higher value, in which case the pair is <u>one of the six exception cases</u> and the *value of the pair is added*.\
+    &nbsp;
+    - A slightly easier-to-code solution is to start from the right, and if the symbol after current one is greater than it, we subtract the current symbol.
+    - The code below performs the <u>`right to left iteration`</u>.
+    - It **`does not check`** that when a smaller symbol appears to the left of a larger one that it is **`one of the six allowed exceptions`**, so it will, for example, return 99 for "IC".
+
+```java
+public static int romanToInteger(String s) {
+	Map<Character, Integer> T = new HashMap<Character, Integer> () {
+	{
+		put('I', 1);
+		put('V', 5);
+		put('X', 10);
+		put('L', 50);
+		put('C', 100);
+		put('D', 500);
+		put('M', 1000);
+	}
+};
+
+int sum = T.get(s.charAt(s.length() - 1));
+for(int i = s.length() - 2; i >=0; --i) {
+	if(T.get(s.charAt(i)) < T.get(s.charAt(i + 1))) sum -= T.get(s.charAt(i));
+	else sum += T.get(s.charAt(i));
+}
+return sum;
+}
+``` 
+- Each character of *s* is processed in ***O(1)*** time, yielding an ***O(n)*** overall time complexity, where *n* is the length of *s*.
+
+## 7.10 Compute All Valid IP Addresses
+> A **decimal string** is a **`string`** consisting of `digits between 0 and 9`.
+- **Internet Protocol addresses (IP)** can be written as **four decimal strings** separated by `periods`, e.g., 192.168.1.201.
+
+> A careless programmer mangles a string representing an IP address in such a way that all periods vanish.
+
+> Write a program that determines <u>where to add periods</u> to a decimal string so that the resulting string is a valid IP address.
+> - There may be more than one valid IP address corresponding to a string, in which case you should print all possibilities.
+>   - For example, if the mangles string is **"19216811"** then two corresponding IP addresses are:
+>     - 192.168.1.1.
+>     - 19.216.81.1.
+>     - There are seven other possible IP addresses for this string.
+
+- **Solution:**
+    - There are `three periods` in a valid IP address.
+    - So we can enumerate all possible placements of these periods, and check whether all four corresponding substrings are `between 0 and 255`.
+    - We can reduce the number of placements considered by spacing the periods 1 to 3 characters apart.
+    - We can also prune by stopping as soon as a substring is not valid.\
+    &nbsp;
+    - For example, if the string is **"19216811"**.
+       - We could put the first period after "1", "19", "192".
+       - If the first part is "1", the second part would be "9", "92", "921".
+       - Of these, "921" is illegal so we do not continue with it.
+
+```java
+public static List<String> getValidIpAddress(String s) {
+	List<String> result = new ArrayList<>();
+	for(int i = 1; i < 4 && i < s.length(); ++i) {
+		final String first = s.substring(0, i);
+		if(isValidPart(first)) 
+	}
+}
+
+private static boolean isValidPart(String s) {
+	if(s.length() > 3) return false;
+	// "00", "000", "01", etc. are not valid, but "0" is valid.
+	if(s.startsWith("0") && s.length() > 1) return false;
+	int val = Integer.parseInt(s);
+	return val <= 255 && val >= 0;
+}
+```
