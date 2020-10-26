@@ -231,7 +231,7 @@ kotlin -classpath Hello.jar HelloKt
 
 > You can type in Kotlin code and click the `green Run toolbar button` in the tool to execute that code:
 
-![enter image description here](https://lh3.googleusercontent.com/aWqtsw_lB_2Vq-i6eJ-M0us892hsqK777nP5rRtu8Sd1uMcDHelBYFk_sSG06zLhftvcJJbuIUs5)
+![enter image description here](https://lh3.googleusercontent.com/pw/ACtC-3eUzAKn0hXHw-xJSpX6kbEYHePGGT_MGbH5wkILIHBco30n2SFzcl-SqJ1sMUWYbRkTkUxACYUwqmKJ--9Z4fkOzHCblfGlSbM1HDomkC7NsSXi0PsJ_btBIWuSzeO421mRbcyjVrtN6jZQExXZ9YN3=w512-h136-no?authuser=0)
 
 #### *kotlinc-jvm REPL*
 	Keying in Code
@@ -277,3 +277,47 @@ $
 >    - **`Shell scripts`**.
 >    - **`Batch files`**.\
 >    have their places.
+- **Usages of shell scripts**:
+   1. Perform some back-end tasks.
+   2. Parse some files.
+   3. Copy files around based on some configuration.
+- The benefit in doing so is that you do not have to remember the shell commands between **`sh`**, **`zsh`**, **`bash`**, **`Windows CMD`**, **`PowerShell`**.
+- Once you implement the desired tasks in Kotlin, you may run it as a script, in a single step, instead of ***`explicitly compiling the code to create bytecode.`***
+- If the code has a <u>syntax error</u>, then the `execution` of the script `will fail` without actually running any part of the script; so it is pretty much as safe to run as script as it is to compile and execute.
+
+#### *The Script*
+- The content of the file is not any different from a regular Kotlin file you would write.
+- The only difference is in the **file name**.
+   - The **kts** extension instead of **.kt** to signify the intent to run as a script.
+```kotlin
+java.io.File(".")
+	.walk()
+	.filter { file -> file.extension == "kts" }
+	.forEach { println(it) }
+```
+
+#### *Purpose of Script*
+- The code uses the **File** class from the **JDK java.io package**.
+   - It also uses the **`extension functions`** that Kotlin has added to that class.
+- It:
+    1. Walks through all the `files` in the `current (.) directory`.
+    2. Filters or picks only files that end with the kts extension.
+    3. Prints the file object - that is, the full path and name of each file picked.
+
+#### *Running the Script*
+```
+kotlinc-jvm -script listktsfiles.kts
+```
+- Here is the output from this code:
+   - **./listktsfiles.kts**.
+- **On Unix-like systems**, if you like to run the script without prefixing with **`kotlinc-jvm -script`**, then you may use the **shebang facility**, like this:
+```
+#!/usr/bin/env kotlinc-jvm -script
+println("hi")
+```
+- Make sure to run **chmod +x greet.kts** to give execution permission for the file.
+- Then, run the file directly directly from the command line, like so:
+```
+$ ./greet.kts
+```
+> One some system you have to provide the full path to the location of kotlinc-jvm instead of /usr/bin/env for the shebang facility to work properly.
